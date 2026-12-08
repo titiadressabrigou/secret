@@ -1,5 +1,5 @@
 import "server-only";
-import { metaConfig, META_GRAPH_VERSION } from "./config";
+import { isWhatsAppOutboundReady, metaConfig, META_GRAPH_VERSION } from "./config";
 import type { GraphApiResponse } from "./types";
 
 const GRAPH_BASE = `https://graph.facebook.com/${META_GRAPH_VERSION}`;
@@ -82,6 +82,9 @@ export async function sendWhatsAppText(
   phoneNumberId?: string
 ): Promise<GraphApiResponse> {
   const pid = phoneNumberId ?? metaConfig.phoneNumberId;
+  if (!isWhatsAppOutboundReady()) {
+    return { ok: false, error: { message: "whatsapp_outbound_disabled", type: "config", code: 0 } };
+  }
   if (!pid) {
     return { ok: false, error: { message: "META_PHONE_NUMBER_ID not set", type: "config", code: 0 } };
   }
@@ -98,6 +101,9 @@ export async function sendFbPageReply(
   recipientPsid: string,
   text: string
 ): Promise<GraphApiResponse> {
+  if (!metaConfig.enableFacebookPosting) {
+    return { ok: false, error: { message: "facebook_outbound_disabled", type: "config", code: 0 } };
+  }
   return graphPost("me/messages", {
     recipient: { id: recipientPsid },
     message: { text },
@@ -110,6 +116,9 @@ export async function sendInstagramDmReply(
   recipientIgsid: string,
   text: string
 ): Promise<GraphApiResponse> {
+  if (!metaConfig.enableInstagramPublish) {
+    return { ok: false, error: { message: "instagram_outbound_disabled", type: "config", code: 0 } };
+  }
   return graphPost("me/messages", {
     recipient: { id: recipientIgsid },
     message: { text },
@@ -121,6 +130,9 @@ export async function replyToInstagramComment(
   commentId: string,
   text: string
 ): Promise<GraphApiResponse> {
+  if (!metaConfig.enableInstagramPublish) {
+    return { ok: false, error: { message: "instagram_outbound_disabled", type: "config", code: 0 } };
+  }
   return graphPost(`${commentId}/replies`, { message: text });
 }
 
@@ -130,7 +142,7 @@ export async function markWaMessageRead(
   phoneNumberId?: string
 ): Promise<void> {
   const pid = phoneNumberId ?? metaConfig.phoneNumberId;
-  if (!pid) return;
+  if (!isWhatsAppOutboundReady() || !pid) return;
   await graphPost(`${pid}/messages`, {
     messaging_product: "whatsapp",
     status: "read",

@@ -31,6 +31,37 @@ async function mockMercadoPago(page: Page) {
 }
 
 test.describe("Checkout Flow", () => {
+  test("checkout preference falha fechado sem banco persistente", async ({ request }) => {
+    test.skip(Boolean(process.env.SMOKE_BASE_URL || process.env.PLAYWRIGHT_BASE_URL), "Contrato local; não executa contra ambiente externo");
+
+    const response = await request.post(`${BASE_URL}/api/checkout/preference`, {
+      data: {
+        items: [{ productId: "mdh-016", quantity: 1 }],
+        customerName: "Cliente de teste",
+        email: "cliente@example.com",
+        phone: "21999999999",
+        address: {
+          recipientName: "Cliente de teste",
+          phone: "21999999999",
+          zipCode: "20040020",
+          neighborhood: "Centro",
+          line1: "Rua de teste, 1",
+          line2: "",
+          city: "Rio de Janeiro",
+          state: "RJ",
+          country: "BR",
+          label: "Casa",
+        },
+      },
+    });
+
+    expect(response.status()).toBe(503);
+    await expect(response.json()).resolves.toMatchObject({
+      ok: false,
+      code: "COMMERCE_DATABASE_UNAVAILABLE",
+    });
+  });
+
   test("adiciona produto ao carrinho e visualiza carrinho", async ({ page }) => {
     await page.goto(`${BASE_URL}/catalogo`);
     await page.waitForLoadState("networkidle");

@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { MediaType, ProductStatus, ProductVisibility } from "@prisma/client";
-import { getProductLongDescription, buildProductSearchText } from "@/lib/catalog-content";
+import { getProductLongDescription, getProductSearchScore } from "@/lib/catalog-content";
 import { applyCatalogMedia, buildProductImageAlt } from "@/lib/catalog-media";
 import { catalog as staticCatalog, findProductBySlug as findStaticProductBySlug, type Product } from "@/lib/catalog";
 import { logStructured } from "@/lib/logger";
@@ -8,6 +8,7 @@ import { canConnectToDatabase, prisma } from "@/lib/prisma";
 import { getProductAvailabilityMode, getPublicStockQuantity } from "@/lib/product-availability";
 import { filterPublicCatalogProducts, isPublicCatalogProduct } from "@/lib/public-catalog";
 import { getCachedJson, setCachedJson } from "@/lib/runtime-cache";
+import { isCatalogSearchV2Enabled } from "@/lib/env";
 
 type CatalogSource = "static" | "database";
 
@@ -239,6 +240,7 @@ export type CatalogQuery = {
   maxPrice?: number;
   cursor?: string | null;
   limit?: number;
+  sort?: "relevance" | "price-asc" | "price-desc" | "newest";
 };
 
 async function getDatabaseCatalogSnapshot(): Promise<Product[]> {
@@ -253,6 +255,35 @@ async function getDatabaseCatalogSnapshot(): Promise<Product[]> {
     ],
   });
 
+  return filterPublicCatalogProducts(products.map(mapPrismaProduct));
+}
+
+function normalizeDatabaseSearchValue(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+}
+
+async function getDatabaseCatalogSearchSnapshot(query: CatalogQuery): Promise<Product[]> {
+  const where: Prisma.ProductWhereInput = {
+    visibility: ProductVisibility.PUBLIC,
+    ...(query.q?.trim() ? { searchText: { contains: normalizeDatabaseSearchValue(query.q), mode: "insensitive" } } : {}),
+    ...(query.category && query.category !== "Todas" ? { category: { name: query.category } } : {}),
+    ...(query.collection && query.collection !== "Todas" ? { collections: { some: { collection: { name: query.collection } } } } : {}),
+    ...(query.material && query.material !== "Todos" ? { material: query.material } : {}),
+    ...(query.customizableOnly ? { customizable: true } : {}),
+    ...(typeof query.minPrice === "number" || typeof query.maxPrice === "number"
+      ? { pricePix: { ...(typeof query.minPrice === "number" ? { gte: query.minPrice } : {}), ...(typeof query.maxPrice === "number" ? { lte: query.maxPrice } : {}) } }
+      : {}),
+  };
+  if (query.status && query.status !== "Todos") {
+    const status = query.status === "Pronta entrega" ? ProductStatus.READY_TO_SHIP : ProductStatus.MADE_TO_ORDER;
+    where.status = status;
+  }
+  const products = await prisma.product.findMany({
+    where,
+    include: defaultProductInclude,
+    orderBy: [{ featured: "desc" }, { updatedAt: "desc" }],
+    take: 2_000,
+  });
   return filterPublicCatalogProducts(products.map(mapPrismaProduct));
 }
 
@@ -405,8 +436,18 @@ export async function getCatalogDiagnostics() {
 }
 
 export async function searchCatalogProducts(query: CatalogQuery) {
-  const products = await getCatalogSnapshot();
-  const normalizedQuery = query.q?.trim().toLowerCase() || "";
+  let products: Product[];
+  if (isCatalogSearchV2Enabled() && getConfiguredCatalogSource() === "database" && await canConnectToDatabase()) {
+    try {
+      products = await getDatabaseCatalogSearchSnapshot(query);
+    } catch (error) {
+      logStructured("warn", "catalog_database_search_failed", { message: error instanceof Error ? error.message : "unknown" });
+      products = await getCatalogSnapshot();
+    }
+  } else {
+    products = await getCatalogSnapshot();
+  }
+  const normalizedQuery = query.q?.trim() || "";
   const filtered = products.filter((product) => {
     if (query.category && query.category !== "Todas" && product.category !== query.category) return false;
     if (query.collection && query.collection !== "Todas" && product.collection !== query.collection) return false;
@@ -417,18 +458,31 @@ export async function searchCatalogProducts(query: CatalogQuery) {
     if (typeof query.maxPrice === "number" && product.pricePix > query.maxPrice) return false;
     if (!normalizedQuery) return true;
 
-    const blob = buildProductSearchText(product).toLowerCase();
-    return blob.includes(normalizedQuery);
+    return getProductSearchScore(product, normalizedQuery) > 0;
   });
 
-  const limit = query.limit ?? 24;
+  const ranked = filtered
+    .map((product, index) => ({
+      product,
+      index,
+      score: normalizedQuery ? getProductSearchScore(product, normalizedQuery) : 0,
+    }))
+    .sort((left, right) => {
+      if (query.sort === "price-asc") return left.product.pricePix - right.product.pricePix || left.index - right.index;
+      if (query.sort === "price-desc") return right.product.pricePix - left.product.pricePix || left.index - right.index;
+      if (query.sort === "newest") return right.index - left.index;
+      return right.score - left.score || left.index - right.index;
+    })
+    .map(({ product }) => product);
+  const limit = Math.min(48, Math.max(1, query.limit ?? 24));
   const start = query.cursor ? Number(query.cursor) || 0 : 0;
-  const items = filtered.slice(start, start + limit);
-  const nextCursor = start + limit < filtered.length ? String(start + limit) : null;
+  const safeStart = Math.max(0, Math.min(start, ranked.length));
+  const items = ranked.slice(safeStart, safeStart + limit);
+  const nextCursor = safeStart + limit < ranked.length ? String(safeStart + limit) : null;
 
   return {
     items,
-    total: filtered.length,
+    total: ranked.length,
     nextCursor,
   };
 }

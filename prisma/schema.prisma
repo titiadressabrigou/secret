@@ -108,6 +108,7 @@ enum NotificationChannel {
   EMAIL
   IN_APP
   PUSH
+  WHATSAPP
 }
 
 enum NotificationStatus {
@@ -150,6 +151,24 @@ enum CatalogEventType {
   CART_ADD
 }
 
+enum ProjectStatus {
+  DRAFT
+  VALIDATING
+  REVIEW
+  READY
+  PUBLISHED
+  ARCHIVED
+  ERROR
+}
+
+enum ProjectLicenseStatus {
+  UNKNOWN
+  REVIEW_REQUIRED
+  VERIFIED
+  RESTRICTED
+  EXPIRED
+}
+
 model User {
   id                String         @id @default(cuid())
   name              String?
@@ -167,6 +186,10 @@ model User {
   passwordUpdatedAt DateTime?
   lastLoginAt       DateTime?
   disabledAt        DateTime?
+  marketingEmailOptIn Boolean       @default(false)
+  marketingWhatsappOptIn Boolean    @default(false)
+  marketingConsentAt DateTime?
+  marketingConsentSource String?
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
   accounts          Account[]
@@ -203,6 +226,9 @@ model User {
   passwordResetOTPs PasswordResetOTP[]
   productOverrides  ProductOverride[] @relation("ProductOverrideUpdater")
   ownedFiles        FileAsset[]       @relation("FileAssetOwner")
+  ownedProjects     Project[]         @relation("ProjectOwner")
+  createdProjectVersions ProjectVersion[] @relation("ProjectVersionCreator")
+  createdProjectImports ProjectImportJob[] @relation("ProjectImportCreator")
   supportConversations SupportConversation[]
   auditLogs         AuditLog[]        @relation("AuditLogActor")
 }
@@ -484,6 +510,7 @@ model Product {
   productQuestions     ProductQuestion[]
   flashSales           FlashSale[]
   overrides            ProductOverride[]
+  projects             Project[]
 
   @@index([categoryId])
   @@index([costingUpdatedAt])
@@ -725,6 +752,7 @@ model OrderItem {
   size               String?
   customizationNotes String?
   customizations     Json?
+  pricingSnapshot    Json?
   createdAt          DateTime        @default(now())
   updatedAt          DateTime        @updatedAt
   order              Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
@@ -885,6 +913,8 @@ model ChatMessage {
   threadId    String
   senderId    String
   body        String
+  externalProvider  String?
+  externalMessageId String?
   attachments Json?
   readAt      DateTime?
   createdAt   DateTime   @default(now())
@@ -893,6 +923,7 @@ model ChatMessage {
   sender      User       @relation(fields: [senderId], references: [id], onDelete: Cascade)
 
   @@index([threadId, createdAt])
+  @@unique([externalProvider, externalMessageId])
 }
 
 model CatalogEvent {
@@ -1109,9 +1140,141 @@ model FileAsset {
   updatedAt   DateTime @updatedAt
   owner       User?    @relation("FileAssetOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
   quoteRequests QuoteRequest[] @relation("QuoteRequestReferenceFile")
+  projectAssets ProjectAsset[]
+  licenseEvidence ProjectLicense[] @relation("ProjectLicenseEvidence")
 
   @@index([ownerUserId, createdAt])
   @@index([purpose, createdAt])
+}
+
+model Project {
+  id                     String               @id @default(cuid())
+  ownerUserId            String?
+  productId              String?
+  slug                   String?              @unique
+  name                   String
+  description            String?
+  status                 ProjectStatus        @default(DRAFT)
+  licenseStatus          ProjectLicenseStatus @default(UNKNOWN)
+  commercialPhysicalUse  Boolean              @default(false)
+  commercialDigitalUse   Boolean              @default(false)
+  imageUseApproved       Boolean              @default(false)
+  sourceUrl              String?
+  sourceAuthor           String?
+  validationError        String?
+  metadata               Json?
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+  owner                  User?                @relation("ProjectOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  product                Product?             @relation(fields: [productId], references: [id], onDelete: SetNull)
+  versions               ProjectVersion[]
+  assets                 ProjectAsset[]
+  licenses               ProjectLicense[]
+  importRows             ProjectImportRow[]
+
+  @@index([ownerUserId, status, updatedAt])
+  @@index([productId, status])
+}
+
+model ProjectVersion {
+  id                String   @id @default(cuid())
+  projectId         String
+  version           Int
+  sourceHash        String?
+  technicalMetadata Json?
+  createdBy         String?
+  createdAt         DateTime @default(now())
+  project           Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  creator           User?    @relation("ProjectVersionCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  assets            ProjectAsset[]
+  licenses          ProjectLicense[]
+
+  @@unique([projectId, version])
+  @@index([createdBy, createdAt])
+}
+
+model ProjectAsset {
+  id          String          @id @default(cuid())
+  projectId   String
+  versionId   String?
+  fileAssetId String
+  assetType   String
+  isOriginal  Boolean         @default(true)
+  isPublic    Boolean         @default(false)
+  metadata    Json?
+  createdAt   DateTime        @default(now())
+  project     Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  version     ProjectVersion? @relation(fields: [versionId], references: [id], onDelete: SetNull)
+  fileAsset   FileAsset       @relation(fields: [fileAssetId], references: [id], onDelete: Restrict)
+
+  @@index([projectId, assetType, createdAt])
+  @@index([versionId])
+}
+
+model ProjectLicense {
+  id                    String               @id @default(cuid())
+  projectId             String
+  versionId             String?
+  evidenceFileId        String?
+  status                ProjectLicenseStatus @default(UNKNOWN)
+  licenseType           String
+  sourceUrl             String?
+  sourceAuthor          String?
+  attribution           String?
+  commercialPhysicalUse Boolean              @default(false)
+  commercialDigitalUse  Boolean              @default(false)
+  expiresAt             DateTime?
+  notes                 String?
+  metadata              Json?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  project               Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  version               ProjectVersion?      @relation(fields: [versionId], references: [id], onDelete: SetNull)
+  evidenceFile          FileAsset?           @relation("ProjectLicenseEvidence", fields: [evidenceFileId], references: [id], onDelete: SetNull)
+
+  @@index([projectId, status, updatedAt])
+  @@index([versionId])
+  @@index([evidenceFileId])
+}
+
+model ProjectImportJob {
+  id             String             @id @default(cuid())
+  createdBy      String?
+  idempotencyKey String?            @unique
+  sourceName     String
+  status         String             @default("PREVIEW")
+  totalRows      Int                @default(0)
+  acceptedRows   Int                @default(0)
+  reviewRows     Int                @default(0)
+  rejectedRows   Int                @default(0)
+  report         Json?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  creator        User?              @relation("ProjectImportCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  rows           ProjectImportRow[]
+
+  @@index([createdBy, createdAt])
+  @@index([status, updatedAt])
+}
+
+model ProjectImportRow {
+  id          String           @id @default(cuid())
+  jobId       String
+  rowNumber   Int
+  sku         String?
+  title       String?
+  status      String
+  error       String?
+  raw         Json?
+  normalized  Json?
+  createdAt   DateTime         @default(now())
+  projectId   String?
+  job         ProjectImportJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  project     Project?         @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@unique([jobId, rowNumber])
+  @@index([sku, status])
+  @@index([projectId])
 }
 
 model SupportConversation {

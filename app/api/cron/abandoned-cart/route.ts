@@ -8,13 +8,11 @@ export const dynamic = "force-dynamic";
 
 function isAuthorized(request: Request) {
   const expected = (process.env.CRON_SECRET || "").trim();
-  if (!expected) return true;
+  if (!expected) return false;
 
-  const url = new URL(request.url);
-  const queryToken = url.searchParams.get("token");
   const headerToken = request.headers.get("x-cron-secret");
   const authHeader = request.headers.get("authorization");
-  return queryToken === expected || headerToken === expected || authHeader === `Bearer ${expected}`;
+  return headerToken === expected || authHeader === `Bearer ${expected}`;
 }
 
 /**
@@ -53,7 +51,7 @@ export async function GET(request: Request) {
         },
         include: {
           items: { select: { quantity: true, product: { select: { pricePix: true } } } },
-          user: { select: { id: true, name: true } },
+          user: { select: { id: true, name: true, marketingEmailOptIn: true } },
         },
         take: 50,
         orderBy: { updatedAt: "desc" },
@@ -76,6 +74,11 @@ export async function GET(request: Request) {
         });
 
         if (recentOrder) {
+          skipped++;
+          continue;
+        }
+
+        if (window.stage !== "1h" && !cart.user.marketingEmailOptIn) {
           skipped++;
           continue;
         }

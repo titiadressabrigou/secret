@@ -1,6 +1,7 @@
 import type { Product } from "@/lib/catalog";
 import { getOperationalCostExtras, OPERATIONAL_COST_DEFAULTS } from "@/lib/operational-costs";
 import { calculateCardPrice, normalizeMoney, roundToCents } from "@/lib/payment-pricing";
+import { calculatePrice } from "@/src/lib/priceops/pro";
 
 const DEFAULTS = {
   spoolPricePerKg: 100,
@@ -22,6 +23,7 @@ type PriceBand = {
 
 const BASE_VALUE_MARGIN = OPERATIONAL_COST_DEFAULTS.targetGrossMarginPercent / 100;
 const OPEN_PRICE_CEILING = 100000;
+export const CATALOG_PRICING_VERSION = "catalog-pricing-pro-v1";
 
 function textBlob(product: Pick<Product, "name" | "category" | "subcategory" | "collection" | "tags" | "finish" | "material">) {
   return [
@@ -41,19 +43,6 @@ function textBlob(product: Pick<Product, "name" | "category" | "subcategory" | "
 
 function includesAny(blob: string, values: string[]) {
   return values.some((value) => blob.includes(value));
-}
-
-function priceForGrossMargin(totalCost: number, grossMargin: number) {
-  const safeMargin = Math.min(0.95, Math.max(0, grossMargin));
-  return safeMargin === 0 ? totalCost : totalCost / (1 - safeMargin);
-}
-
-function roundUpToCommercialNinety(value: number) {
-  const safeValue = Math.max(0.01, value);
-  const whole = Math.floor(safeValue);
-  const sameRealCandidate = whole + 0.9;
-  const rounded = sameRealCandidate + 0.000001 >= safeValue ? sameRealCandidate : whole + 1.9;
-  return roundToCents(rounded);
 }
 
 export function getCommercialPriceBand(product: Product): PriceBand {
@@ -137,8 +126,24 @@ export function getMinimumSafePrice(product: Product) {
   const overheadBase = roundToCents(directSubtotal + failureReserve);
   const overhead = roundToCents(overheadBase * (overheadPercent / 100));
   const totalCost = roundToCents(overheadBase + overhead);
-  const rawMinimumSafePrice = roundToCents(priceForGrossMargin(totalCost, band.minimumMargin));
-  const recommendedPixPrice = roundUpToCommercialNinety(rawMinimumSafePrice);
+  const pricing = calculatePrice(
+    {
+      currency: "BRL",
+      directCostCents: Math.max(1, Math.round(totalCost * 100)),
+    },
+    {
+      version: CATALOG_PRICING_VERSION,
+      currency: "BRL",
+      variableFeeBps: 0,
+      targetMarginBps: Math.round(band.minimumMargin * 10_000),
+      reserveBps: 0,
+      minimumPriceCents: 1,
+      commercialStepCents: 500,
+      commercialEndingCents: 490,
+    }
+  );
+  const rawMinimumSafePrice = pricing.priceFloorCents / 100;
+  const recommendedPixPrice = pricing.recommendedPriceCents / 100;
 
   return {
     filament,

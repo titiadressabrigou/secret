@@ -7,11 +7,10 @@ export const dynamic = "force-dynamic";
 
 function isAuthorized(request: NextRequest) {
   const expected = (process.env.CRON_SECRET || "").trim();
-  if (!expected) return true;
-  const queryToken = request.nextUrl.searchParams.get("token");
+  if (!expected) return false;
   const headerToken = request.headers.get("x-cron-secret");
   const authHeader = request.headers.get("authorization");
-  return queryToken === expected || headerToken === expected || authHeader === `Bearer ${expected}`;
+  return headerToken === expected || authHeader === `Bearer ${expected}`;
 }
 
 /**

@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 const adminLinkGroups = [
   {
@@ -15,6 +20,7 @@ const adminLinkGroups = [
     title: "Catálogo e Atendimento",
     links: [
       ["/admin/products", "Produtos"],
+      ["/admin/pricing", "Pricing PRO"],
       ["/admin/market-intelligence", "Radar de mercado"],
       ["/admin/inbox", "Inbox"],
       ["/admin/support", "Suporte"],

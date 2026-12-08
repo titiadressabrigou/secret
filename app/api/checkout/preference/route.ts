@@ -15,6 +15,8 @@ import { findStorefrontProductById } from "@/lib/products";
 import { findProduct } from "@/lib/catalog";
 import { quoteBestShipping } from "@/lib/melhor-envio";
 import { storeRecord } from "@/lib/storage";
+import { CATALOG_PRICING_VERSION } from "@/lib/catalog-pricing-policy";
+import { logStructured } from "@/lib/logger";
 
 const preferenceSchema = z.object({
   items: z
@@ -183,8 +185,29 @@ export async function POST(request: Request) {
   const productionWindow = getProductionWindowLabel(orderItems);
   const itemSummary = summarizeCartItems(orderItems);
   const siteUrl = getSiteUrl();
+  const databaseAvailable = await canConnectToDatabase();
+  const productionCommerce = process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production";
 
-  if (await canConnectToDatabase()) {
+  if (productionCommerce && !databaseAvailable) {
+    logStructured("error", "checkout_preference_blocked_database_unavailable", {
+      productIds: orderItems.map((item) => item.productId),
+      requestId: request.headers.get("x-request-id") || null,
+    });
+
+    return NextResponse.json(
+      {
+        ok: false,
+        code: "COMMERCE_DATABASE_UNAVAILABLE",
+        message: "Checkout temporariamente indisponível. Nenhuma cobrança foi criada. Tente novamente em instantes.",
+      },
+      {
+        status: 503,
+        headers: { "Cache-Control": "no-store" },
+      }
+    );
+  }
+
+  if (databaseAvailable) {
     for (const item of orderItems) {
       if (!item.sourceProductId) continue;
 
@@ -205,7 +228,7 @@ export async function POST(request: Request) {
     }
   }
 
-  if (await canConnectToDatabase()) {
+  if (databaseAvailable) {
     try {
       await prisma.order.create({
         data: {
@@ -228,9 +251,18 @@ export async function POST(request: Request) {
               sku: item.sku,
               quantity: item.quantity,
               unitPrice: toDecimal(item.pricePix),
+              pricePixSnapshot: toDecimal(item.pricePix),
+              priceCardSnapshot: toDecimal(item.priceCard),
               totalPrice: toDecimal(item.pricePix * item.quantity),
               material: item.material,
               customizationNotes: item.personalizationText || null,
+              pricingSnapshot: {
+                version: CATALOG_PRICING_VERSION,
+                currency: "BRL",
+                paymentMethod: "pix",
+                quantity: item.quantity,
+                unitPriceCents: Math.round(item.pricePix * 100),
+              },
             })),
           },
           payments: {

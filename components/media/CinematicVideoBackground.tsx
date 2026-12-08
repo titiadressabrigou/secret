@@ -54,7 +54,7 @@ export function CinematicVideoBackground({
           autoPlay
           loop
           playsInline
-          preload="none"
+          preload="metadata"
           style={{ objectPosition }}
         >
           <source src={asset.src} type="video/mp4" media="(min-width: 768px)" />

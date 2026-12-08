@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import type { LocalCartItem } from "@/lib/cart-store";
 import { useCartStore } from "@/lib/cart-store";
 
@@ -20,7 +20,7 @@ type CartContextValue = {
 };
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (typeof window !== "undefined") {
       void useCartStore.persist.rehydrate();
     }

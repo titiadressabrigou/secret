@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { ArrowRight, Box, Clock3, Instagram, MessageCircleMore, UploadCloud } from "lucide-react";
 import { HowItWorksSection } from "@/components/commerce/HowItWorksSection";
 import { TrustProofSection } from "@/components/commerce/TrustProofSection";
+import { RotatingProductHero } from "@/components/home/RotatingProductHero";
+import type { RotatingHeroProduct } from "@/components/home/RotatingProductHero";
 import { HomeCategoriesShowcase } from "@/components/home-categories-showcase";
 import { Reveal } from "@/components/reveal";
 import { SafeProductImage } from "@/components/safe-product-image";
@@ -158,6 +160,19 @@ export default async function HomePage() {
   const featured = [...sections.hero.slice(1), ...sections.featured, ...sections.entry, ...sections.setup, ...sections.geek, ...sections.custom];
   const duplicateIds = getHomeDuplicateIds(sections);
   const entryPixPrice = available.length ? Math.min(...available.map((product) => product.pricePix)) : null;
+  const rotatingProducts: RotatingHeroProduct[] = available.slice(0, 16).map((product) => ({
+    id: product.id,
+    sku: product.sku,
+    name: product.name,
+    category: product.category,
+    pricePix: product.pricePix,
+    image: productImageCandidates(product)[0] || PRODUCT_IMAGE_PLACEHOLDER,
+    imageCandidates: productImageCandidates(product),
+    imageAlt: getProductImageAlt(product),
+    href: getProductUrl(product),
+    productionWindow: product.productionWindow,
+    material: product.material,
+  }));
 
   return (
     <div className="experience-home" data-home-duplicate-count={duplicateIds.length} data-official-product-count={publicStats.activeProductCount}>
@@ -187,6 +202,17 @@ export default async function HomePage() {
           </article>
         ) : null}
       </section>
+      {rotatingProducts.length > 0 ? (
+        <section className="experience-container pb-10" aria-labelledby="rotating-showcase-title">
+          <div className="mb-4">
+            <p className="section-kicker">Vitrine inteligente</p>
+            <h2 id="rotating-showcase-title" className="text-2xl font-black tracking-[-0.03em] text-white sm:text-3xl">
+              Escolha por uso, acabamento e momento.
+            </h2>
+          </div>
+          <RotatingProductHero products={rotatingProducts} />
+        </section>
+      ) : null}
       <section className="experience-container experience-benefits" aria-label="Antes de comprar">
         <article><Box size={23} /><div><h2>Feito para o seu pedido</h2><p>Confira material, tamanho e opções em cada peça.</p></div></article>
         <article><Clock3 size={23} /><div><h2>Prazo explicado</h2><p>Produção e entrega são etapas diferentes.</p></div></article>

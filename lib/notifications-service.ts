@@ -193,17 +193,15 @@ export async function markNotificationAsRead(notificationId: string): Promise<vo
 export async function getNotificationPreferences(userId: string) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true }
+    select: { id: true, marketingEmailOptIn: true, marketingWhatsappOptIn: true }
   });
 
-  // For now, return default preferences
-  // In production, you'd have a separate preferences table/field
   return {
-    email_marketing: true,
+    email_marketing: user?.marketingEmailOptIn ?? false,
     email_orders: true,
     push_enabled: true,
     sms_enabled: false,
-    whatsapp_enabled: false,
+    whatsapp_enabled: user?.marketingWhatsappOptIn ?? false,
     digest_frequency: 'daily'
   };
 }
@@ -215,9 +213,15 @@ export async function updateNotificationPreferences(
   userId: string,
   preferences: Record<string, any>
 ): Promise<void> {
-  // Notification preferences would be stored here if the model had this field
-  // For now, preferences are stored in the Notification records themselves
-  console.log(`Notification preferences updated for user ${userId}:`, preferences);
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      ...(typeof preferences.email_marketing === "boolean" && { marketingEmailOptIn: preferences.email_marketing }),
+      ...(typeof preferences.whatsapp_enabled === "boolean" && { marketingWhatsappOptIn: preferences.whatsapp_enabled }),
+      marketingConsentAt: new Date(),
+      marketingConsentSource: "notification-preferences",
+    },
+  });
 }
 
 /**
@@ -226,17 +230,22 @@ export async function updateNotificationPreferences(
 export async function sendAbandonedCartNotification(userId: string, cartValue: number): Promise<boolean> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { email: true, name: true, phone: true }
+    select: { email: true, name: true, phone: true, marketingEmailOptIn: true, marketingWhatsappOptIn: true }
   });
 
   if (!user) return false;
+  const channels: NotificationChannel[] = [
+    ...(user.marketingWhatsappOptIn && user.phone ? ["WHATSAPP" as const] : []),
+    ...(user.marketingEmailOptIn && user.email ? ["EMAIL" as const] : []),
+  ];
+  if (!channels.length) return false;
 
   return sendNotification({
     type: 'abandoned_cart',
     user_id: userId,
     title: 'Seu carrinho MDH 3D está salvo',
     message: `Seu carrinho de ${formatCurrency(cartValue)} ainda está disponível. Finalize com Pix, cartão ou atendimento humano: ${getSiteUrl()}/checkout`,
-    channels: user.phone ? ['WHATSAPP', 'EMAIL', 'IN_APP'] : ['EMAIL', 'IN_APP'],
+    channels,
     data: { cart_value: cartValue, discount_code: 'MDH5', url: `${getSiteUrl()}/checkout` },
     urgency: 'normal'
   });

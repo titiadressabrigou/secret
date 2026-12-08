@@ -1,6 +1,6 @@
 import "server-only";
 import { graphPost } from "./graph-api";
-import { metaConfig } from "./config";
+import { isWhatsAppOutboundReady, metaConfig } from "./config";
 import type { GraphApiResponse } from "./types";
 
 /** Send a WhatsApp OTP/notification via a pre-approved template. */
@@ -13,7 +13,7 @@ export async function sendWhatsAppTemplate(input: {
 }): Promise<GraphApiResponse> {
   const pid = metaConfig.phoneNumberId;
   const token = metaConfig.systemUserToken;
-  if (!pid || !token) {
+  if (!isWhatsAppOutboundReady() || !pid || !token) {
     return { ok: false, error: { message: "missing_credentials", type: "config", code: 0 } };
   }
 
@@ -51,7 +51,7 @@ export async function sendWhatsAppText(
   body: string
 ): Promise<GraphApiResponse> {
   const pid = metaConfig.phoneNumberId;
-  if (!pid) {
+  if (!isWhatsAppOutboundReady() || !pid) {
     return { ok: false, error: { message: "missing_phone_number_id", type: "config", code: 0 } };
   }
   return graphPost(`${pid}/messages`, {

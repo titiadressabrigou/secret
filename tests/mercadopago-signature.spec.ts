@@ -4,6 +4,7 @@ import {
   isMercadoPagoSignatureFresh,
   verifyMercadoPagoSignature,
 } from "../lib/mercadopago";
+import { mercadoPagoWebhookPayloadSchema } from "../lib/mercadopago-webhook";
 
 function sign(secret: string, input: { dataId: string; requestId: string; timestampSeconds: number }) {
   const manifest = `id:${input.dataId};request-id:${input.requestId};ts:${input.timestampSeconds};`;
@@ -49,4 +50,24 @@ test("mercado pago signatures are rejected when the replay window is exceeded", 
     })
   ).toBe(true);
   expect(isMercadoPagoSignatureFresh(signature, { nowMs })).toBe(false);
+});
+
+test("mercado pago webhook payloads accept provider extensions with bounded core fields", () => {
+  const parsed = mercadoPagoWebhookPayloadSchema.safeParse({
+    action: "payment.updated",
+    data: { id: 12345, live_mode: true },
+    provider_extension: { source: "mercadopago" },
+  });
+
+  expect(parsed.success).toBe(true);
+  if (parsed.success) expect(parsed.data.data?.id).toBe("12345");
+});
+
+test("mercado pago webhook payloads reject non-object bodies and oversized fields", () => {
+  expect(mercadoPagoWebhookPayloadSchema.safeParse(null).success).toBe(false);
+  expect(
+    mercadoPagoWebhookPayloadSchema.safeParse({
+      type: "x".repeat(101),
+    }).success
+  ).toBe(false);
 });

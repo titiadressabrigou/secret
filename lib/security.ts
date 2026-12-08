@@ -40,6 +40,9 @@ const MODEL_MIME_TYPES = new Set([
   "application/zip",
   "text/plain",
 ]);
+const MAX_3MF_ENTRIES = 2_000;
+const MAX_3MF_UNCOMPRESSED_BYTES = 250 * 1024 * 1024;
+const MAX_3MF_COMPRESSION_RATIO = 1_000;
 
 export function sanitizeUploadFileName(name: string) {
   const fallback = "arquivo";
@@ -80,15 +83,123 @@ function isAllowedImageSignature(extension: string, header: Uint8Array) {
   return false;
 }
 
-function isAllowedModelSignature(extension: string, header: Uint8Array) {
+function isAllowedModelSignature(extension: string, header: Uint8Array, fileSize: number) {
   const text = new TextDecoder("ascii", { fatal: false }).decode(header).trimStart().toLowerCase();
 
   if (extension === "3mf") return startsWith(header, [0x50, 0x4b, 0x03, 0x04]);
-  if (extension === "stl") return startsWith(header, [0x73, 0x6f, 0x6c, 0x69, 0x64]) || header.length >= 32;
+  if (extension === "stl") {
+    const asciiStl = text.startsWith("solid") && text.includes("facet");
+    const triangleCount = header.length >= 84 ? new DataView(header.buffer, header.byteOffset, header.byteLength).getUint32(80, true) : 0;
+    const binaryStl = triangleCount > 0 && triangleCount <= 2_000_000 && 84 + triangleCount * 50 === fileSize;
+    return asciiStl || binaryStl;
+  }
   if (extension === "obj") return text.startsWith("#") || text.startsWith("o ") || text.startsWith("v ") || text.startsWith("mtllib");
   if (extension === "step" || extension === "stp") return text.includes("iso-10303") || text.includes("header");
   if (extension === "iges" || extension === "igs") return text.includes("s") || text.includes("iges");
   return false;
+}
+
+function readUInt16(bytes: Uint8Array, offset: number) {
+  return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint16(offset, true);
+}
+
+function readUInt32(bytes: Uint8Array, offset: number) {
+  return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(offset, true);
+}
+
+function isSafeArchivePath(value: string) {
+  const normalized = value.replaceAll("\\", "/");
+  return Boolean(normalized) && !normalized.includes("\0") && !normalized.startsWith("/") && !normalized.split("/").includes(".." );
+}
+
+async function validate3mfArchive(file: File) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const minimumEndOfCentralDirectorySize = 22;
+  const searchStart = Math.max(0, bytes.length - 65_557);
+  let endOfCentralDirectory = -1;
+
+  for (let offset = bytes.length - minimumEndOfCentralDirectorySize; offset >= searchStart; offset -= 1) {
+    if (
+      offset >= 0 &&
+      readUInt32(bytes, offset) === 0x06054b50
+    ) {
+      endOfCentralDirectory = offset;
+      break;
+    }
+  }
+
+  if (endOfCentralDirectory < 0) {
+    return { ok: false as const, reason: "3mf-eocd", message: "O 3MF não contém uma tabela ZIP válida." };
+  }
+
+  const entryCount = readUInt16(bytes, endOfCentralDirectory + 10);
+  const centralDirectorySize = readUInt32(bytes, endOfCentralDirectory + 12);
+  const centralDirectoryOffset = readUInt32(bytes, endOfCentralDirectory + 16);
+
+  if (entryCount === 0 || entryCount > MAX_3MF_ENTRIES) {
+    return { ok: false as const, reason: "3mf-entries", message: "O 3MF contém uma quantidade de entradas fora do limite." };
+  }
+
+  if (
+    centralDirectoryOffset + centralDirectorySize > bytes.length ||
+    centralDirectoryOffset < 0 ||
+    centralDirectorySize < 46
+  ) {
+    return { ok: false as const, reason: "3mf-central-directory", message: "A tabela interna do 3MF está fora dos limites." };
+  }
+
+  let cursor = centralDirectoryOffset;
+  let totalUncompressedBytes = 0;
+  let hasContentTypes = false;
+  let hasModel = false;
+
+  for (let index = 0; index < entryCount; index += 1) {
+    if (cursor + 46 > bytes.length || readUInt32(bytes, cursor) !== 0x02014b50) {
+      return { ok: false as const, reason: "3mf-central-entry", message: "Entrada ZIP do 3MF inválida." };
+    }
+
+    const compressionMethod = readUInt16(bytes, cursor + 10);
+    const compressedSize = readUInt32(bytes, cursor + 20);
+    const uncompressedSize = readUInt32(bytes, cursor + 24);
+    const fileNameLength = readUInt16(bytes, cursor + 28);
+    const extraLength = readUInt16(bytes, cursor + 30);
+    const commentLength = readUInt16(bytes, cursor + 32);
+    const nameStart = cursor + 46;
+    const nameEnd = nameStart + fileNameLength;
+
+    if (nameEnd + extraLength + commentLength > bytes.length) {
+      return { ok: false as const, reason: "3mf-entry-bounds", message: "Entrada ZIP do 3MF fora dos limites." };
+    }
+
+    const name = new TextDecoder("utf-8", { fatal: false }).decode(bytes.slice(nameStart, nameEnd));
+    if (!isSafeArchivePath(name)) {
+      return { ok: false as const, reason: "3mf-path", message: "O 3MF contém um caminho interno inseguro." };
+    }
+
+    if (compressionMethod !== 0 && compressionMethod !== 8) {
+      return { ok: false as const, reason: "3mf-compression", message: "O método de compressão do 3MF não é suportado." };
+    }
+
+    if (compressedSize > 0 && uncompressedSize / compressedSize > MAX_3MF_COMPRESSION_RATIO) {
+      return { ok: false as const, reason: "3mf-ratio", message: "O 3MF excede o limite de expansão permitido." };
+    }
+
+    totalUncompressedBytes += uncompressedSize;
+    if (totalUncompressedBytes > MAX_3MF_UNCOMPRESSED_BYTES) {
+      return { ok: false as const, reason: "3mf-uncompressed-size", message: "O conteúdo descompactado do 3MF excede o limite." };
+    }
+
+    const normalizedName = name.toLowerCase();
+    hasContentTypes ||= normalizedName === "[content_types].xml";
+    hasModel ||= normalizedName.startsWith("3d/") && normalizedName.endsWith(".model");
+    cursor = nameEnd + extraLength + commentLength;
+  }
+
+  if (cursor > centralDirectoryOffset + centralDirectorySize || !hasContentTypes || !hasModel) {
+    return { ok: false as const, reason: "3mf-structure", message: "O 3MF não contém os arquivos estruturais esperados." };
+  }
+
+  return { ok: true as const };
 }
 
 export async function validateUploadFile(
@@ -113,14 +224,26 @@ export async function validateUploadFile(
     return { ok: false as const, safeName, reason: "mime", message: "Tipo informado pelo navegador não confere com o permitido." };
   }
 
-  const header = await readFileHeader(file);
+  const header = await readFileHeader(file, profile === "model" ? 4_096 : 32);
   const signatureOk =
     profile === "image"
       ? isAllowedImageSignature(extension, header)
-      : isAllowedModelSignature(extension, header);
+      : isAllowedModelSignature(extension, header, file.size);
 
   if (!signatureOk) {
     return { ok: false as const, safeName, reason: "signature", message: "A assinatura do arquivo não parece corresponder ao tipo enviado." };
+  }
+
+  if (profile === "model" && extension === "3mf") {
+    const archiveValidation = await validate3mfArchive(file);
+    if (!archiveValidation.ok) {
+      return {
+        ok: false as const,
+        safeName,
+        reason: archiveValidation.reason,
+        message: archiveValidation.message,
+      };
+    }
   }
 
   return {

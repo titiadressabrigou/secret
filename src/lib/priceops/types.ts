@@ -8,7 +8,9 @@ export type PriceOpsProductInput = {
 };
 
 export type PriceOpsProposal = PriceOpsProductInput & {
+  pricingVersion: string;
   targetMarginPercent: number;
+  floorPixBrl: number;
   proposedPixBrl: number;
   proposedCardBrl: number;
   marginPercent: number;

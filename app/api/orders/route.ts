@@ -15,6 +15,7 @@ import { storeRecord, updateOrderRecord } from "@/lib/storage";
 import { logStructured } from "@/lib/logger";
 import { sendMail } from "@/lib/mailer";
 import { orderConfirmationHtml } from "@/lib/email-templates";
+import { CATALOG_PRICING_VERSION } from "@/lib/catalog-pricing-policy";
 
 const orderSchema = z.object({
   productId: z.string().min(1),
@@ -361,9 +362,18 @@ export async function POST(request: Request) {
                 sku: productRecord?.sku || product.sku,
                 quantity: parsed.data.quantity,
                 unitPrice: toDecimal(unitPrice),
+                pricePixSnapshot: toDecimal(product.pricePix),
+                priceCardSnapshot: toDecimal(product.priceCard),
                 totalPrice: toDecimal(unitPrice * parsed.data.quantity),
                 color: product.colors[0] || null,
                 material: product.material,
+                pricingSnapshot: {
+                  version: product.pricingVersion || CATALOG_PRICING_VERSION,
+                  currency: "BRL",
+                  paymentMethod: parsed.data.paymentMethod,
+                  quantity: parsed.data.quantity,
+                  unitPriceCents: Math.round(unitPrice * 100),
+                },
               },
             },
             payments: {

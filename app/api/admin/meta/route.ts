@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSessionUser, isAdminSession } from "@/lib/server-session";
 import { getSandboxAdAccountInfo, listSandboxCampaigns, createSandboxCampaign } from "@/lib/meta/marketing-api";
-import { metaConfig } from "@/lib/meta/config";
+import { isWhatsAppOutboundReady, metaConfig } from "@/lib/meta/config";
 import { logStructured } from "@/lib/logger";
 import { getSiteUrl } from "@/lib/env";
 
@@ -60,6 +60,8 @@ export async function GET(request: NextRequest) {
     status: {
       whatsapp: {
         configured: Boolean(metaConfig.phoneNumberId && metaConfig.systemUserToken),
+        outboundReady: isWhatsAppOutboundReady(),
+        outboundMode: metaConfig.outboundMode,
         phoneNumberId: maskId(metaConfig.phoneNumberId),
       },
       facebook_page: {

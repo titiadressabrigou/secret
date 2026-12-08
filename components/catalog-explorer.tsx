@@ -148,7 +148,13 @@ function Explorer({ products, basePath = "/catalogo", ...defaults }: Props) {
 
   return (
     <div className="experience-catalog" data-catalog-results={filtered.length}>
-      <form onSubmit={submitSearch} className="experience-search mb-5"><Search size={18} aria-hidden="true" /><input aria-label="Buscar no catálogo" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Busque uma peça, personagem ou ideia" /><button type="submit" aria-label="Pesquisar"><ArrowRight size={18} /></button></form>
+      <form onSubmit={submitSearch} className="experience-search catalog-search mb-5"><Search size={18} aria-hidden="true" /><input aria-label="Buscar no catálogo" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Busque uma peça, personagem ou ideia" /><button type="submit" aria-label="Pesquisar"><ArrowRight size={18} /></button></form>
+      <div className="mb-5 flex flex-wrap items-center gap-2" aria-label="Atalhos de faixa de preço">
+        <span className="mr-1 text-xs font-semibold uppercase tracking-[0.14em] text-white/45">Comece por</span>
+        <button type="button" className="experience-filter-chip" aria-pressed={!minPrice && maxPrice === 29.9} onClick={() => update({ min: null, max: "29.9", minPrice: null, maxPrice: null })}>Até R$ 29,90</button>
+        <button type="button" className="experience-filter-chip" aria-pressed={minPrice === 30 && maxPrice === 79} onClick={() => update({ min: "30", max: "79", minPrice: null, maxPrice: null })}>R$ 30–79</button>
+        <button type="button" className="experience-filter-chip" aria-pressed={Boolean(custom)} onClick={() => update({ custom: custom ? null : "1", min: null, max: null, minPrice: null, maxPrice: null })}>Premium e sob medida</button>
+      </div>
       <div className="experience-catalog-toolbar">
         <div role="status" aria-live="polite"><strong>{filtered.length}</strong> {filtered.length === 1 ? "peça encontrada" : "peças encontradas"}</div>
         <div className="flex flex-wrap items-center gap-3">

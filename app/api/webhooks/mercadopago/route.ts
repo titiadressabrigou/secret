@@ -7,6 +7,7 @@ import { reconcilePayment } from "@/lib/server/reconcile-payment";
 import { sendMail } from "@/lib/mailer";
 import { paymentConfirmedHtml } from "@/lib/email-templates";
 import { logStructured } from "@/lib/logger";
+import { mercadoPagoWebhookPayloadSchema } from "@/lib/mercadopago-webhook";
 
 export const runtime = "nodejs";
 
@@ -18,7 +19,12 @@ export async function POST(request: Request) {
   const signature = request.headers.get("x-signature") || request.headers.get("x-mercadopago-signature") || "";
   const requestId = request.headers.get("x-request-id") || request.headers.get("x-mercadopago-request-id") || "";
   const url = new URL(request.url);
-  const payload = await request.json().catch(() => null);
+  const rawPayload = await request.json().catch(() => null);
+  const parsedPayload = mercadoPagoWebhookPayloadSchema.safeParse(rawPayload);
+  if (!parsedPayload.success) {
+    return NextResponse.json({ ok: false, code: "INVALID_WEBHOOK_PAYLOAD" }, { status: 400 });
+  }
+  const payload = parsedPayload.data;
   const dataId = url.searchParams.get("data.id") || url.searchParams.get("id") || String(payload?.data?.id || "");
   if (!dataId || !requestId || !isMercadoPagoSignatureFresh(signature) ||
       !verifyMercadoPagoSignature({ secret, signature, requestId, dataId })) {

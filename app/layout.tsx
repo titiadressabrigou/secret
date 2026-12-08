@@ -48,6 +48,7 @@ const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.tri
 const gaMeasurementId = (process.env.NEXT_PUBLIC_GA4_ID || process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || '').trim();
 const storefrontGtmId = getStorefrontGtmId();
 const storefrontMetaPixelId = getStorefrontMetaPixelId();
+const vercelTelemetryEnabled = process.env.VERCEL === '1' || process.env.NEXT_PUBLIC_ENABLE_VERCEL_TELEMETRY === 'true';
 const organizationJsonLd = {
   '@context': 'https://schema.org',
   '@type': ['Organization', 'LocalBusiness', 'Store'],
@@ -262,8 +263,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </ToastProvider>
           </CartProvider>
         </div>
-        <Analytics />
-        <SpeedInsights />
+        {vercelTelemetryEnabled ? (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        ) : null}
       </body>
     </html>
   );

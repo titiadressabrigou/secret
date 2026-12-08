@@ -37,7 +37,9 @@ export function RotatingProductHero({ products }: { products: RotatingHeroProduc
   const { addItem } = useCart();
   const items = useMemo(() => products.filter((product) => product.pricePix > 0).slice(0, 16), [products]);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [manualPaused, setManualPaused] = useState(false);
+  const paused = hoverPaused || manualPaused;
   const active = items[clampIndex(activeIndex, items.length)];
   const activeImageCandidates = active?.imageCandidates?.length ? active.imageCandidates : [active?.image || PRODUCT_IMAGE_PLACEHOLDER];
   const [imageSrc, setImageSrc] = useState(activeImageCandidates[0] || PRODUCT_IMAGE_PLACEHOLDER);
@@ -103,10 +105,10 @@ export function RotatingProductHero({ products }: { products: RotatingHeroProduc
       data-rotating-product-hero="true"
       data-carousel-interval={ROTATION_MS}
       className="group relative overflow-hidden rounded-[8px] border border-white/12 bg-[linear-gradient(145deg,rgba(255,255,255,0.09),rgba(255,255,255,0.035))] shadow-[0_28px_90px_rgba(0,0,0,0.32)]"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={() => setPaused(false)}
+      onMouseEnter={() => setHoverPaused(true)}
+      onMouseLeave={() => setHoverPaused(false)}
+      onFocusCapture={() => setHoverPaused(true)}
+      onBlurCapture={() => setHoverPaused(false)}
       aria-label="Vitrine rotativa de produtos"
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_16%_0%,rgba(16,185,129,0.20),transparent_30%),radial-gradient(circle_at_88%_18%,rgba(34,211,238,0.14),transparent_34%)]" />
@@ -182,7 +184,16 @@ export function RotatingProductHero({ products }: { products: RotatingHeroProduc
                 />
               ))}
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setManualPaused((value) => !value)}
+                className="btn-glass px-3 py-2 text-xs font-bold"
+                aria-pressed={manualPaused}
+                aria-label={manualPaused ? "Retomar vitrine" : "Pausar vitrine"}
+              >
+                {manualPaused ? "Retomar vitrine" : "Pausar vitrine"}
+              </button>
               <button type="button" onClick={() => goTo(-1)} className="btn-glass px-3 py-2" aria-label="Produto anterior">
                 <ArrowLeft className="h-4 w-4" />
               </button>

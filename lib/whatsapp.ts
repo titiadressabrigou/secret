@@ -1,3 +1,5 @@
+import { isWhatsAppOutboundReady } from "@/lib/meta/config";
+
 export async function sendWhatsAppTemplate(input: {
   to: string;
   customerName: string;
@@ -8,7 +10,7 @@ export async function sendWhatsAppTemplate(input: {
   const accessToken = process.env.WHATSAPP_ACCESS_TOKEN;
   const templateName = process.env.WHATSAPP_TEMPLATE_NAME || "mdh_order_update";
 
-  if (!phoneNumberId || !accessToken) {
+  if (!isWhatsAppOutboundReady() || !phoneNumberId || !accessToken) {
     return { ok: false, reason: "missing_whatsapp_credentials" } as const;
   }
 

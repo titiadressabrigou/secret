@@ -19,6 +19,22 @@ test.describe("MDH 3D Store – Smoke Tests", () => {
     await expect(page.locator("h1, h2").first()).toBeVisible();
   });
 
+  test("Home: vitrine rotativa oferece pausa manual", async ({ page }) => {
+    await page.goto(BASE_URL);
+    const hero = page.locator('[data-rotating-product-hero="true"]');
+    await expect(hero).toBeVisible();
+
+    const pauseButton = hero.getByRole("button", { name: /Pausar vitrine/i });
+    await expect(pauseButton).toBeVisible();
+    await expect(pauseButton).toHaveAttribute("aria-pressed", "false");
+
+    await pauseButton.click();
+
+    const resumeButton = hero.getByRole("button", { name: /Retomar vitrine/i });
+    await expect(resumeButton).toBeVisible();
+    await expect(resumeButton).toHaveAttribute("aria-pressed", "true");
+  });
+
   test("Catálogo: retorna 200 e mostra produtos", async ({ page }) => {
     const response = await page.goto(`${BASE_URL}/catalogo`);
     expect(response?.status()).toBe(200);

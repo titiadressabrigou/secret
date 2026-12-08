@@ -127,8 +127,8 @@ export async function storeInboundMessage(
   if (meta?.externalMessageId) {
     const existing = await prisma.chatMessage.findFirst({
       where: {
-        threadId,
-        attachments: { path: ["externalMessageId"], equals: meta.externalMessageId },
+        externalProvider: meta.channel ? normalizeMetaChannel(meta.channel) : undefined,
+        externalMessageId: meta.externalMessageId,
       },
       select: { id: true, threadId: true, senderId: true, body: true, attachments: true, readAt: true, createdAt: true, updatedAt: true },
     });
@@ -137,22 +137,39 @@ export async function storeInboundMessage(
     }
   }
 
-  const msg = await prisma.chatMessage.create({
-    data: {
-      threadId,
-      senderId,
-      body,
-      ...(meta?.externalMessageId
-        ? {
-            attachments: {
-              externalMessageId: meta.externalMessageId,
-              channel: meta.channel,
-              source: meta.source,
-            },
-          }
-        : {}),
-    },
-  });
+  const externalProvider = meta?.channel ? normalizeMetaChannel(meta.channel) : "unknown";
+  let duplicate = false;
+  let msg;
+  try {
+    msg = await prisma.chatMessage.create({
+      data: {
+        threadId,
+        senderId,
+        body,
+        ...(meta?.externalMessageId
+          ? { externalProvider, externalMessageId: meta.externalMessageId }
+          : {}),
+        ...(meta?.externalMessageId
+          ? {
+              attachments: {
+                externalMessageId: meta.externalMessageId,
+                channel: meta.channel,
+                source: meta.source,
+              },
+            }
+          : {}),
+      },
+    });
+  } catch (error) {
+    if (!(meta?.externalMessageId && error instanceof Error && "code" in error && (error as { code?: string }).code === "P2002")) throw error;
+    msg = await prisma.chatMessage.findFirst({
+      where: { externalProvider, externalMessageId: meta.externalMessageId },
+      select: { id: true, threadId: true, senderId: true, body: true, attachments: true, readAt: true, createdAt: true, updatedAt: true },
+    });
+    if (!msg) throw error;
+    duplicate = true;
+  }
+  if (duplicate) return { message: msg, duplicate: true as const };
   const channel = meta?.channel ? normalizeMetaChannel(meta.channel) : undefined;
   const updatedThread = await prisma.chatThread.update({
     where: { id: threadId },

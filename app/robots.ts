@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/painel-mdh-85", "/admin", "/seller", "/carrinho", "/checkout"]
+      disallow: ["/api/", "/painel-mdh-85", "/admin", "/seller", "/conta", "/perfil", "/pedidos", "/favoritos", "/carrinho", "/checkout"]
     },
     sitemap: [`${base}/sitemap.xml`, `${base}/sitemap-products.xml`]
   };

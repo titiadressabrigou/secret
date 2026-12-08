@@ -10,6 +10,7 @@ Use only environment variables or the hosting secrets manager. Do not commit rea
 - `WHATSAPP_VERIFY_TOKEN` or `META_VERIFY_TOKEN`
 - `WHATSAPP_APP_SECRET` or `META_APP_SECRET`
 - `META_ENABLE_WHATSAPP_OUTBOUND=true`
+- `META_OUTBOUND_MODE=live`
 
 The access token from Meta Access Token Debugger normally maps to `META_SYSTEM_USER_TOKEN` or `WHATSAPP_ACCESS_TOKEN`.
 The phone number ID usually does not come from the token debugger; get it from WhatsApp Manager / Cloud API phone number settings.
@@ -27,4 +28,4 @@ Use the same value in Meta webhook verification and `META_VERIFY_TOKEN` / `WHATS
 ## Safe local check
 
 After setting secrets in the environment, verify readiness through the admin Meta integration page or `GET /api/admin/meta`.
-The app should report WhatsApp as configured without exposing token values.
+The app should report WhatsApp credentials as configured but `outboundReady: false` until both the explicit flag and `META_OUTBOUND_MODE=live` are present. Never use a query-string token for operational calls.

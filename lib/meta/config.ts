@@ -7,6 +7,7 @@ import "server-only";
  */
 
 export const META_GRAPH_VERSION = process.env.META_GRAPH_API_VERSION ?? "v25.0";
+export type MetaOutboundMode = "disabled" | "dry-run" | "sandbox" | "live";
 
 function flag(name: string, defaultValue = false) {
   const value = process.env[name];
@@ -33,6 +34,7 @@ export const metaConfig = {
   pageId: process.env.META_PAGE_ID ?? "",
   igBusinessAccountId: process.env.META_IG_BUSINESS_ACCOUNT_ID ?? "",
   graphApiVersion: META_GRAPH_VERSION,
+  outboundMode: (process.env.META_OUTBOUND_MODE as MetaOutboundMode | undefined) ?? "disabled",
 
   businessLoginConfigId,
   sandboxAdAccountId,
@@ -47,7 +49,7 @@ export const metaConfig = {
   enableFacebookPosting: flag("META_ENABLE_FACEBOOK_POSTING", false),
   enableWhatsappOutbound: flag(
     "META_ENABLE_WHATSAPP_OUTBOUND",
-    Boolean(systemUserToken && phoneNumberId)
+    false
   ),
   enableMarketingApiSandbox: flag("META_ENABLE_MARKETING_API_SANDBOX", false),
 } as const;
@@ -65,6 +67,7 @@ export function isMetaConfigured(): boolean {
 export function isWhatsAppOutboundReady(): boolean {
   return Boolean(
     metaConfig.enableWhatsappOutbound &&
+    metaConfig.outboundMode === "live" &&
     metaConfig.systemUserToken &&
     metaConfig.phoneNumberId
   );

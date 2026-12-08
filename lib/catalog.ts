@@ -27,7 +27,7 @@ import {
   calculateSalePrice as calculateSalePriceFromEngine,
 } from "@/lib/pricing-engine";
 import { GLOBAL_PRICE_INCREASE, applyGlobalPriceIncrease, calculateCardPrice } from "@/lib/payment-pricing";
-import { getMinimumSafePrice } from "@/lib/catalog-pricing-policy";
+import { CATALOG_PRICING_VERSION, getMinimumSafePrice } from "@/lib/catalog-pricing-policy";
 import { sanitizePublicCatalogProducts } from "@/lib/public-product-copy";
 import {
   applyCommercialCatalogVisibility,
@@ -109,6 +109,7 @@ export type Product = {
   estimatedProfitAmount?: number;
   estimatedProfitPercent?: number;
   costingUpdatedAt?: string;
+  pricingVersion?: string;
   manualPriceOverride?: boolean;
   pricingMode?: "faixa-auditada" | "referencia-de-encomenda";
   pricingNarrative?: string;
@@ -283,6 +284,7 @@ function enrichProduct(product: Product): Product {
     marketplaceSuggested: Math.max(pricing.referencePrice, priceCard),
     estimatedUnitCost: costBase,
     estimatedUnitProfit: profitAmount,
+    pricingVersion: CATALOG_PRICING_VERSION,
     pricingMode: taxonomized.pricingMode || "faixa-auditada",
     pricingNarrative: taxonomized.pricingNarrative || buildFixedMarginNarrative(costBase, pricePix),
     marketBenchmark: marketPricing.benchmark,

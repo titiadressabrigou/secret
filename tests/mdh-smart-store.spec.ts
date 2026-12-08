@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 
 const BASE_URL = process.env.SMOKE_BASE_URL || "http://localhost:3000";
 const PRODUCT_LINK_SELECTOR = 'a[href^="/catalogo/"]';
-const SMART_PRODUCT_SLUG = "grinder-3-partes-premium";
+const LEGACY_PRODUCT_SLUG = "grinder-3-partes-premium";
+const CANONICAL_PRODUCT_SLUG = "real-001-grinder-3-partes-premium";
 
 test.describe("Loja inteligente MDH3D", () => {
   test("alias /loja redireciona para o catálogo canônico com produtos públicos", async ({ page }) => {
@@ -14,7 +15,6 @@ test.describe("Loja inteligente MDH3D", () => {
   });
 
   test("catálogo canônico adiciona produto ao carrinho global", async ({ page }) => {
-    await page.addInitScript(() => window.localStorage.removeItem("mdh:cart:v2"));
     await page.goto(`${BASE_URL}/catalogo`, { waitUntil: "networkidle" });
 
     await expect(page.locator("[data-product-card]").first()).toBeVisible();
@@ -50,10 +50,10 @@ test.describe("Loja inteligente MDH3D", () => {
   });
 
   test("rota legada /produto redireciona para a PDP canônica", async ({ page }) => {
-    const response = await page.goto(`${BASE_URL}/produto/${SMART_PRODUCT_SLUG}`, { waitUntil: "networkidle" });
+    const response = await page.goto(`${BASE_URL}/produto/${LEGACY_PRODUCT_SLUG}`, { waitUntil: "networkidle" });
     expect(response?.status()).toBe(200);
-    await expect(page).toHaveURL(new RegExp(`/catalogo/${SMART_PRODUCT_SLUG}$`));
-    await expect(page.getByRole("heading", { name: /Grinder 3 Partes Premium/i })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/catalogo/${CANONICAL_PRODUCT_SLUG}$`));
+    await expect(page.locator("h1").first()).toContainText(/Grinder 3 Partes Premium/i);
     await expect(page.locator("a[href*='wa.me']").first()).toBeVisible();
 
     const jsonLd = await page.locator('script[type="application/ld+json"]').allTextContents();
@@ -79,7 +79,7 @@ test.describe("Loja inteligente MDH3D", () => {
 
     const sitemap = await request.get(`${BASE_URL}/sitemap.xml`);
     expect(sitemap.status()).toBe(200);
-    expect(await sitemap.text()).toContain(`/catalogo/${SMART_PRODUCT_SLUG}`);
+    expect(await sitemap.text()).toContain(`/catalogo/${CANONICAL_PRODUCT_SLUG}`);
   });
 
   test("ofertas e orçamento personalizado carregam sem credenciais externas", async ({ page }) => {

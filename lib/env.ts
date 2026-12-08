@@ -130,6 +130,7 @@ export const envSchema = z.object({
   META_SYSTEM_USER_TOKEN: optionalTrimmedString,
   META_BUSINESS_ID: optionalTrimmedString,
   META_GRAPH_API_VERSION: optionalTrimmedString,
+  META_OUTBOUND_MODE: z.enum(["disabled", "dry-run", "sandbox", "live"]).optional(),
   META_PAGE_ID: optionalTrimmedString,
   META_IG_BUSINESS_ACCOUNT_ID: optionalTrimmedString,
   META_WABA_ID: optionalTrimmedString,
@@ -146,6 +147,13 @@ export const envSchema = z.object({
   META_ENABLE_FACEBOOK_POSTING: optionalBooleanString,
   META_ENABLE_WHATSAPP_OUTBOUND: optionalBooleanString,
   META_ENABLE_MARKETING_API_SANDBOX: optionalBooleanString,
+  PRICING_V2: optionalBooleanString,
+  PROJECT_STUDIO: optionalBooleanString,
+  AI_CHAT: optionalBooleanString,
+  WHATSAPP_AUTOMATION: optionalBooleanString,
+  CATALOG_SEARCH_V2: optionalBooleanString,
+  ANIMATED_STOREFRONT: optionalBooleanString,
+  PROJECT_STUDIO_ENABLED: optionalBooleanString,
   UPSTASH_REDIS_REST_URL: optionalUrl,
   UPSTASH_REDIS_REST_TOKEN: optionalTrimmedString,
   REDIS_URL: optionalTrimmedString,
@@ -158,6 +166,7 @@ export const envSchema = z.object({
   UPLOADS_DIR: optionalTrimmedString,
   PRODUCT_MEDIA_DIR: optionalTrimmedString,
   MODEL_UPLOADS_DIR: optionalTrimmedString,
+  CRON_SECRET: optionalTrimmedString,
   SENTRY_DSN: optionalUrl,
   NEXT_PUBLIC_SENTRY_DSN: optionalUrl,
   SENTRY_ORG: optionalTrimmedString,
@@ -181,6 +190,24 @@ export function getEnvIssues() {
     path: issue.path.join("."),
     message: issue.message,
   }));
+}
+
+export function isProjectStudioEnabled() {
+  return isFeatureFlagEnabled("PROJECT_STUDIO") || process.env.PROJECT_STUDIO_ENABLED === "true";
+}
+
+export function isFeatureFlagEnabled(name: string, fallback = false) {
+  const value = process.env[name];
+  if (value === undefined || value.trim() === "") return fallback;
+  return ["true", "1", "yes", "on"].includes(value.trim().toLowerCase());
+}
+
+export function isPricingV2Enabled() {
+  return isFeatureFlagEnabled("PRICING_V2");
+}
+
+export function isCatalogSearchV2Enabled() {
+  return isFeatureFlagEnabled("CATALOG_SEARCH_V2");
 }
 
 function isLocalAddress(hostname: string) {

@@ -1,5 +1,6 @@
 import "server-only";
 import { logStructured } from "@/lib/logger";
+import { isWhatsAppOutboundReady } from "@/lib/meta/config";
 
 export interface WhatsAppSendResult {
   success: boolean;
@@ -108,6 +109,7 @@ export async function sendWhatsAppOTP(phone: string, code: string): Promise<What
 
   if (
     mode === "cloud_api" &&
+    isWhatsAppOutboundReady() &&
     process.env.WHATSAPP_ACCESS_TOKEN &&
     process.env.WHATSAPP_PHONE_NUMBER_ID
   ) {

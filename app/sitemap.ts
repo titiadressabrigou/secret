@@ -3,6 +3,7 @@ import { getProductUrl } from "@/lib/catalog";
 import { getCatalogSnapshot } from "@/lib/catalog-repository";
 import { categoryPageConfigs } from "@/lib/category-pages";
 import { getSiteUrl } from "@/lib/env";
+import { filterDirectSaleCatalogProducts } from "@/lib/public-catalog";
 import { salesLandings } from "@/lib/sales-landings";
 import { blogPosts } from "@/lib/blog";
 
@@ -45,13 +46,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/indicacao",
     "/como-funciona",
     "/guia-primeira-impressao-3d",
-    "/merchant/products.xml",
-    "/feeds/google-shopping.xml",
-    "/feeds/google-shopping.csv",
-    "/feeds/meta-catalog.csv",
-    "/feeds/tiktok-catalog.csv",
-    "/feeds/produtos.json",
-    "/feeds/products.json",
     "/sitemap-products.xml",
   ].map((path) => ({
     url: `${base}${path}`,
@@ -60,7 +54,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === "" ? 1 : path === "/catalogo" ? 0.9 : 0.7
   }));
 
-  const productPages = catalog.slice(0, 1000).map((product) => ({
+  const productPages = filterDirectSaleCatalogProducts(catalog).slice(0, 1000).map((product) => ({
     url: `${base}${getProductUrl(product)}`,
     lastModified: buildDate,
     changeFrequency: "weekly" as const,

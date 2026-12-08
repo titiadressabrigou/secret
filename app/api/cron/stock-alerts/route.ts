@@ -20,29 +20,29 @@ export async function POST(request: NextRequest) {
 
   const lowStockProducts = await prisma.product.findMany({
     where: {
-      stock: { gte: 1, lte: LOW_STOCK_THRESHOLD },
+      inventory: { is: { quantity: { gte: 1, lte: LOW_STOCK_THRESHOLD } } },
       visibility: "PUBLIC",
       status: { not: "ARCHIVED" },
     },
-    select: { id: true, title: true, sku: true, stock: true, slug: true },
-    orderBy: { stock: "asc" },
+    select: { id: true, title: true, sku: true, slug: true, inventory: { select: { quantity: true } } },
+    orderBy: { title: "asc" },
     take: 50,
   });
 
   const outOfStockProducts = await prisma.product.findMany({
     where: {
-      stock: 0,
+      inventory: { is: { quantity: 0 } },
       visibility: "PUBLIC",
       status: { in: ["READY_TO_SHIP"] }, // Only track ready-to-ship out of stock
     },
-    select: { id: true, title: true, sku: true, stock: true, slug: true },
+    select: { id: true, title: true, sku: true, slug: true, inventory: { select: { quantity: true } } },
     orderBy: { title: "asc" },
     take: 50,
   });
 
   const adminEmail = process.env.STAFF_NOTIFY_EMAIL;
   if (!adminEmail) {
-    return NextResponse.json({ ok: false, message: "STAFF_NOTIFY_EMAIL not configured." });
+    return NextResponse.json({ ok: false, code: "STAFF_NOTIFY_EMAIL_NOT_CONFIGURED", message: "STAFF_NOTIFY_EMAIL not configured." }, { status: 503 });
   }
 
   const adminUser = await prisma.user.findFirst({
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
   if (adminUser && (lowStockProducts.length > 0 || outOfStockProducts.length > 0)) {
     const items = [
       ...outOfStockProducts.map((p) => `❌ ${p.title} (SKU: ${p.sku}) — SEM ESTOQUE`),
-      ...lowStockProducts.map((p) => `⚠️ ${p.title} (SKU: ${p.sku}) — ${p.stock} unidades`),
+      ...lowStockProducts.map((p) => `⚠️ ${p.title} (SKU: ${p.sku}) — ${p.inventory?.quantity ?? 0} unidades`),
     ].join("\n");
 
     await sendNotification({
