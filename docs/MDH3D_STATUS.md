@@ -1,18 +1,18 @@
 # MDH3D 3.0 Smart Commerce
 
-Status da Fase 0: diagnóstico concluído em 07/12/2026. A implementação incremental local foi validada; nenhuma alteração de produção, banco remoto ou integração externa foi feita nesta rodada.
+Status da Fase 0: diagnóstico concluído em 07/12/2026. A implementação incremental foi validada localmente, versionada no GitHub e publicada na Vercel após a conferência do SHA de release.
 
 ## Identidade verificada
 
-- Working tree: `M:\LOJA\mdh3d`.
+- Working tree: `M:\LOJA\mdh3d` (limpa após o commit).
 - Branch: `main`.
-- Commit local e `origin/main`: `afb9ed818edfcb0f13e04f809578a68049efe83a`.
+- Commit local e `origin/main`: `dbacc506c26676995c4cb439adafd65a57c6a481` (`feat: advance MDH3D smart commerce foundation`).
 - Remoto Git configurado: `https://github.com/titiadressabrigou/secret.git`.
 - O alias `https://github.com/markmathiasx/secret.git` resolve para o mesmo SHA público nesta máquina. A Vercel identifica o repositório como `markmathiasx/secret`; não há divergência de conteúdo comprovada, mas o nome do owner precisa ser normalizado antes de automatizar publicação.
 - Vercel: projeto `mdh-3d-store`, ID `prj_2r7sVOUhfP3FQpNE5Aoocyg5pXDo`, Node `24.x`, regiões observadas `iad1`.
 - Domínios verificados na Vercel: `www.mdh3d.com.br`, `mdh3d.com.br` e `mdh-3d-store.vercel.app`.
-- Deployment de produção observado: `dpl_C4bf55YRR8HXNH3Wzi9hiQNSxoxm`, SHA `57dbffea5785c5d053fb3b8c87b1239bd68a9e20`, estado `READY`.
-- API pública confirma o mesmo SHA em `https://www.mdh3d.com.br/api/release`.
+- Deployment de produção publicado: `dpl_71j2XChRXph5BFpciXiq41oyw29r`, SHA `dbacc506c26676995c4cb439adafd65a57c6a481`, estado `READY`.
+- O promote foi concluído para `mdh-3d-store.vercel.app`, `mdh3d.com.br` e `www.mdh3d.com.br`; os três endpoints `/api/release` confirmam o SHA `dbacc50`.
 
 ## Arquitetura encontrada
 
@@ -35,14 +35,14 @@ Status da Fase 0: diagnóstico concluído em 07/12/2026. A implementação incre
 
 ## Gates executados
 
-No working tree baseado em `afb9ed8` passaram: `npm run prisma:validate`, `npm run prisma:generate`, `npm run typecheck`, `npm run lint:check`, `npm run build`, `npm run test:images`, `npm run validate:assets:fs`, `npm run security:audit`, `npm run security:scan-secrets`, `npm run seo:validate`, `npm run ux:validate`, `npm run validate:industrial-ui`, `npm run validate:auth`, `npm run validate:db-storage`, `npm run validate:private-routes`, `npm run validate:public-regressions`, 14 testes Playwright focados, 16 testes Node de autenticação/preço e `git diff --check`.
+No working tree do commit `dbacc50` passaram: `npm run prisma:validate`, `npm run prisma:generate`, `npm run typecheck`, `npm run lint:check`, `npm run build`, `npm run test:images`, `npm run validate:assets:fs`, `npm run security:audit`, `npm run security:scan-secrets`, `npm run seo:validate`, `npm run ux:validate`, `npm run validate:industrial-ui`, `npm run validate:auth`, `npm run validate:db-storage`, `npm run validate:private-routes`, `npm run validate:public-regressions`, `npm run marketplace:phase0`, `94` testes Playwright locais e `git diff --check`.
 
 O scanner de segredos encontrou 0 achados atuais e 0 introduzidos; 64 achados históricos herdados continuam registrados e não foram reescritos nesta rodada.
 
 Pendências verificadas:
 
 1. `npm audit --audit-level=low`: 33 vulnerabilidades transitivas/diretas, incluindo achados high/critical em `zod`, `undici`, `nodemailer`, `sharp`, `ws`, `source-map-js` e `postcss-selector-parser`. Atualização forçada não foi aplicada sem revisar breaking changes.
-2. `npm run validate:local-vs-production -- --production=https://www.mdh3d.com.br`: a home local e a produção não possuem os mesmos sinais de CTA/hero. O endpoint de release confirma produção em `57dbffe` e o working tree baseado em `afb9ed8`.
+2. A divergência de release foi resolvida: GitHub, build Vercel e os três domínios públicos respondem com `dbacc50`; o smoke público passou `38/38`. A comparação pixel/performance de laboratório continua não sendo declarada como concluída.
 3. Os gates de homologação com banco, pagamentos, Meta e envio de e-mail não podem ser tratados como testes reais enquanto as credenciais e o projeto Supabase correto não forem confirmados.
 
 ## Supabase
@@ -73,8 +73,8 @@ Manter o monólito modular atual. O repositório já concentra storefront/admin,
 
 ## Limites desta Fase 0
 
-- Não houve deploy, rollback, alteração de domínio, alteração de Vercel, alteração de Supabase, migração remota, ativação de WhatsApp, envio de mensagem ou gasto de IA.
-- Não há autorização para declarar produção alinhada ao local. O estado comprovado é: produção `57dbffe`, local `afb9ed8`.
+- Não houve alteração de domínio, alteração de Supabase, migração remota, ativação de WhatsApp, envio de mensagem ou gasto de IA. O deploy Vercel foi autorizado pelo pedido e publicado somente após os gates locais.
+- Produção está alinhada ao commit publicado `dbacc50` no GitHub e confirmado pelo `/api/release`; isso não substitui a homologação do banco e dos gateways.
 - Não há evidência atual de elegibilidade Coexistence do número WhatsApp, acesso ao Business Manager, banco Supabase correto, credenciais de pagamento ou aprovação de licenças de catálogo.
 
 ## Atualização de implementação local — Pricing PRO e Project Studio
@@ -90,11 +90,11 @@ Manter o monólito modular atual. O repositório já concentra storefront/admin,
 - Meta/WhatsApp: `META_OUTBOUND_MODE=live` e a flag explícita são exigidos para qualquer saída; dedupe por provider/message ID e race `P2002` estão preparados. Nenhuma mensagem foi enviada.
 - Interface/UX: `components/catalog-explorer.tsx` recebeu busca semântica, chips acionáveis de faixa de preço e personalização; `components/reveal.tsx` reage a mudanças de reduced motion; vídeo cinematográfico carrega apenas metadados e permanece oculto em mobile/reduced motion. Os validadores SEO/UX/UI passaram.
 - Evidência nova: 14 testes Playwright focados de pricing/upload/Studio/webhook e 16 testes Node de autenticação/preço passaram; `npm run prisma:validate`, `npm run prisma:generate`, `npm run typecheck`, `npm run lint:check`, `npm run security:audit`, `npm run test:images`, `npm run validate:assets:fs` e `npm run build` passaram após as alterações.
-- Verificação final pós-snapshot: `npm run build` executado em `M:\LOJA\mdh3d-fase0-artifacts\build-final-20261207.log` terminou com `BUILD_EXIT=0`; o ajuste seguinte foi apenas formatação do objeto de checkout e não altera a lógica validada.
+- Verificação final: `npm run build` terminou com `EXIT=0`; o build Vercel do deployment `dpl_71j2XChRXph5BFpciXiq41oyw29r` terminou `READY` e o smoke público terminou `38 passed`.
 - Snapshot local: `app/api/orders/route.ts` e `app/api/checkout/preference/route.ts` registram versão, moeda, método, quantidade e preço unitário em `OrderItem.pricingSnapshot`, além dos campos de preço Pix/cartão.
 - Gate agregado anterior: `npm run marketplace:verify-gates` passou em build, UI, auth, DB/storage, rotas privadas, regressões públicas e `security:audit`; ficou pendente somente `npm audit --audit-level=low`, com 33 vulnerabilidades reportadas pelo lockfile. Os gates incrementais desta rodada estão listados acima.
 - Fase 1/2 não estão completas: ainda faltam cobertura de snapshot em todos os caminhos e descontos/frete, aprovação idempotente de lote, persistência do Studio após selecionar o Supabase, RLS com identidade real, worker/antimalware, índice remoto, MDH-01 contextual, outbox/Inbox, Coexistence, fila de produção, BI reconciliado e testes E2E/axe/performance com credenciais de homologação.
-- Nenhum banco remoto, Vercel, GitHub, WhatsApp ou gateway foi alterado. Produção continua comprovada em `57dbffea5785c5d053fb3b8c87b1239bd68a9e20`; local continua em `afb9ed818edfcb0f13e04f809578a68049efe83a` até commit autorizado.
+- Nenhum banco remoto, WhatsApp ou gateway foi alterado. GitHub e Vercel receberam o commit `dbacc506c26676995c4cb439adafd65a57c6a481`; o endpoint público confirma o mesmo release.
 
 ## Atualização pós-Fase 0 — rodada de correção e verificação
 
@@ -103,4 +103,10 @@ Manter o monólito modular atual. O repositório já concentra storefront/admin,
 - Analytics da Vercel e Speed Insights ficaram condicionados ao runtime Vercel ou à flag explícita; o ambiente local não injeta o script de telemetria e não gera o erro MIME observado anteriormente.
 - O teste de carrinho foi corrigido para preservar a persistência entre navegações; a ponte de sessão continua reconciliando convidado e cliente autenticado sem limpar o carrinho local.
 - Verificação desta rodada: `npm test -- --reporter=line` passou com `94 passed` e `7 skipped` em `101` testes; `npm run typecheck`, `npm run lint:check`, `npm run prisma:validate`, `npm run test:images`, `npm run validate:assets:fs`, `npm run marketplace:phase0` e `git diff --check` passaram.
-- O build local já passou após as alterações de aplicação. A equivalência com produção continua pendente até o commit/push e a confirmação do SHA publicado no endpoint `/api/release`.
+- O build local e o build Vercel passaram após as alterações de aplicação. A equivalência de código está comprovada pelo SHA no GitHub, deployment e `/api/release`; a equivalência visual/performance de laboratório continua fora deste gate.
+
+## Entrega commitada e publicada
+
+- Commit: `dbacc506c26676995c4cb439adafd65a57c6a481`; `git ls-remote origin main` retornou o mesmo SHA.
+- Vercel: deployment `dpl_71j2XChRXph5BFpciXiq41oyw29r` em `READY`, com promote concluído nos três aliases de produção.
+- Produção: `/api/release`, `/`, `/catalogo`, `/carrinho` e `/catalogo/real-001-grinder-3-partes-premium` retornaram `200`; smoke público `38/38`.
