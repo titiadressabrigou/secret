@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Box, Clock3, Instagram, MessageCircleMore, UploadCloud } from "lucide-react";
+import { ArrowRight, BadgeCheck, Box, Clock3, Instagram, MapPin, MessageCircleMore, PackageCheck, UploadCloud } from "lucide-react";
 import { HowItWorksSection } from "@/components/commerce/HowItWorksSection";
 import { TrustProofSection } from "@/components/commerce/TrustProofSection";
 import { RotatingProductHero } from "@/components/home/RotatingProductHero";
@@ -213,6 +213,24 @@ export default async function HomePage() {
           <RotatingProductHero products={rotatingProducts} />
         </section>
       ) : null}
+      <section className="experience-container experience-proof-rail" aria-label="Compra com clareza">
+        <article>
+          <BadgeCheck aria-hidden="true" />
+          <div><strong>Catálogo real</strong><span>Preço, material e prazo vêm do produto publicado.</span></div>
+        </article>
+        <article>
+          <MapPin aria-hidden="true" />
+          <div><strong>Produção local</strong><span>Fabricação sob encomenda no Rio de Janeiro.</span></div>
+        </article>
+        <article>
+          <PackageCheck aria-hidden="true" />
+          <div><strong>Pedido acompanhado</strong><span>Você recebe orientação antes de confirmar.</span></div>
+        </article>
+        <article>
+          <MessageCircleMore aria-hidden="true" />
+          <div><strong>Atendimento humano</strong><span><a href={whatsappHref("Olá! Preciso de ajuda para escolher uma peça na MDH 3D.")}>Fale pelo WhatsApp.</a></span></div>
+        </article>
+      </section>
       <section className="experience-container experience-benefits" aria-label="Antes de comprar">
         <article><Box size={23} /><div><h2>Feito para o seu pedido</h2><p>Confira material, tamanho e opções em cada peça.</p></div></article>
         <article><Clock3 size={23} /><div><h2>Prazo explicado</h2><p>Produção e entrega são etapas diferentes.</p></div></article>

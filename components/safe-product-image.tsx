@@ -34,33 +34,49 @@ export function SafeProductImage({
 
   const [index, setIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(!priority);
+  const [hasFailed, setHasFailed] = useState(false);
   const src = candidateList[index] || productPlaceholderSrc;
 
   return (
     <>
-      {!priority && isLoading && (
+      {!priority && isLoading && !hasFailed && (
         <div className={`${className} animate-pulse bg-white/5 flex items-center justify-center`}>
           <div className="w-8 h-8 border-2 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
         </div>
       )}
-      <Image
-        src={src}
-        alt={alt}
-        width={1200}
-        height={1200}
-        className={`${className} ${priority ? 'opacity-100' : isLoading ? 'opacity-0' : 'opacity-100'} transition-opacity duration-300`}
-        priority={priority}
-        loading={priority ? "eager" : "lazy"}
-        decoding="async"
-        quality={85}
-        sizes={sizes}
-        fetchPriority={fetchPriority}
-        onLoad={() => {
-          setIsLoading(false);
-          onResolved?.(src);
-        }}
-        onError={() => setIndex((prev) => (prev < candidateList.length - 1 ? prev + 1 : prev))}
-      />
+      {hasFailed ? (
+        <div className={`${className} flex items-center justify-center bg-[#e7e9ed] px-5 text-center text-xs font-semibold uppercase tracking-[0.12em] text-slate-500`} role="img" aria-label={`${alt} indisponível`}>
+          Imagem indisponível
+        </div>
+      ) : (
+        <Image
+          src={src}
+          alt={alt}
+          width={1200}
+          height={1200}
+          className={`${className} ${priority ? 'opacity-100' : isLoading ? 'opacity-0' : 'opacity-100'} transition-opacity duration-300`}
+          priority={priority}
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
+          quality={85}
+          sizes={sizes}
+          fetchPriority={fetchPriority}
+          onLoad={() => {
+            setIsLoading(false);
+            setHasFailed(false);
+            onResolved?.(src);
+          }}
+          onError={() => {
+            const nextIndex = index + 1;
+            if (nextIndex < candidateList.length) {
+              setIndex(nextIndex);
+              return;
+            }
+            setIsLoading(false);
+            setHasFailed(true);
+          }}
+        />
+      )}
     </>
   );
 }
