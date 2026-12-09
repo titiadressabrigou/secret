@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-06-25T01:49:41.450Z",
+  "generatedAt": "2026-12-09T02:23:06.153Z",
   "scores": {
-    "ecommerceOperational": 100,
+    "ecommerceOperational": 75,
     "catalogVisualWhatsapp": 100,
     "omnichannelMarketplace": 100
   },
   "requiredPerfectScore": 100,
-  "pass": true,
+  "pass": false,
   "evidence": {
-    "phaseGeneralPercent": 91.88,
+    "phaseGeneralPercent": 84.88,
     "publicOfficialCount": 843,
-    "publicRegressionCatalogCount": 843,
+    "publicRegressionCatalogCount": 538,
     "productionCounts": [
       843,
       843,
       843
     ],
     "games": 11,
-    "metaProducts": 840,
-    "metaExpectedMinimum": 840,
-    "metaSkipped": 3,
+    "metaProducts": 39,
+    "metaExpectedMinimum": 39,
+    "metaSkipped": 499,
     "pricingProductsChecked": 848,
     "publicPicsumCount": 0,
     "smartPicsumCount": 0,
@@ -31,7 +31,7 @@
       {
         "id": "public_regressions",
         "ok": true,
-        "detail": "2026-06-21T15:51:18.739Z"
+        "detail": "2026-12-09T02:08:44.209Z"
       },
       {
         "id": "pricing",
@@ -40,18 +40,18 @@
       },
       {
         "id": "catalog_integrity",
-        "ok": true,
-        "detail": "2026-06-21T14:14:14.193Z"
+        "ok": false,
+        "detail": "2026-12-09T02:22:47.685Z"
       },
       {
         "id": "security_audit",
         "ok": true,
-        "detail": "2026-06-21T15:51:19.207Z"
+        "detail": "2026-12-09T02:08:44.850Z"
       },
       {
         "id": "secret_scan",
         "ok": true,
-        "detail": 317
+        "detail": 56
       },
       {
         "id": "analytics_health_route",
@@ -65,8 +65,8 @@
       },
       {
         "id": "no_runtime_phase_blockers",
-        "ok": true,
-        "detail": 0
+        "ok": false,
+        "detail": 5
       }
     ],
     "catalogVisualWhatsapp": [
@@ -83,7 +83,7 @@
       {
         "id": "meta_feed_valid",
         "ok": true,
-        "detail": "840/840"
+        "detail": "39/39"
       },
       {
         "id": "pricing_complete",
@@ -119,7 +119,7 @@
       {
         "id": "meta_feed_valid",
         "ok": true,
-        "detail": "840/840"
+        "detail": "39/39"
       },
       {
         "id": "google_feed_registered",
@@ -159,12 +159,12 @@
       {
         "id": "security_audit",
         "ok": true,
-        "detail": "2026-06-21T15:51:19.207Z"
+        "detail": "2026-12-09T02:08:44.850Z"
       },
       {
         "id": "secret_scan",
         "ok": true,
-        "detail": 317
+        "detail": 56
       }
     ]
   },
@@ -200,5 +200,13 @@
       "blocksScore": false
     }
   ],
-  "blockers": []
+  "blockers": [
+    "0. Reconciliação: Nem todos os gates base passaram",
+    "11. Integridade de catálogo: Revisar preços abaixo do piso do Pricing Engine PRO antes de publicar",
+    "12. Testes: npm audit nao esta limpo",
+    "12. Testes: Cobertura loja inteligente incompleta",
+    "13. Deploy/Infra: Registrar deploy Vercel final desta rodada",
+    "ecommerce:catalog_integrity",
+    "ecommerce:no_runtime_phase_blockers"
+  ]
 }

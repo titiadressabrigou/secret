@@ -15,7 +15,8 @@ import { storeRecord, updateOrderRecord } from "@/lib/storage";
 import { logStructured } from "@/lib/logger";
 import { sendMail } from "@/lib/mailer";
 import { orderConfirmationHtml } from "@/lib/email-templates";
-import { CATALOG_PRICING_VERSION } from "@/lib/catalog-pricing-policy";
+import { CATALOG_PRICING_VERSION, getSellablePrice } from "@/lib/catalog-pricing-policy";
+import { isPricingV2Enabled } from "@/lib/env";
 
 const orderSchema = z.object({
   productId: z.string().min(1),
@@ -290,17 +291,20 @@ export async function POST(request: Request) {
   }
 
   const address = normalizeAddressInput(parsed.data.address);
+  const sellablePrice = isPricingV2Enabled()
+    ? getSellablePrice(product)
+    : { pricePix: product.pricePix, priceCard: product.priceCard, priceFloor: null, pricingVersion: "published-price-v1", source: "published-price" };
   const shippingQuote = buildShippingQuote({
     cep: address.zipCode,
-    subtotal: Number((product.pricePix * parsed.data.quantity).toFixed(2)),
+    subtotal: Number((sellablePrice.pricePix * parsed.data.quantity).toFixed(2)),
     quantity: parsed.data.quantity,
     weightGrams: product.grams,
   });
   const shippingOption = shippingQuote.options.find((option) => option.id === parsed.data.shippingOptionId) || shippingQuote.options[0];
 
   const orderCode = createOrderCode();
-  const subtotalPix = Number((product.pricePix * parsed.data.quantity).toFixed(2));
-  const subtotalCard = Number((product.priceCard * parsed.data.quantity).toFixed(2));
+  const subtotalPix = Number((sellablePrice.pricePix * parsed.data.quantity).toFixed(2));
+  const subtotalCard = Number((sellablePrice.priceCard * parsed.data.quantity).toFixed(2));
   const totalPix = Number((subtotalPix + shippingOption.price).toFixed(2));
   const totalCard = Number((subtotalCard + shippingOption.price).toFixed(2));
   const createdAt = new Date().toISOString();
@@ -333,7 +337,7 @@ export async function POST(request: Request) {
       }
 
       const paymentMethod = mapPaymentMethod(parsed.data.paymentMethod);
-      const unitPrice = parsed.data.paymentMethod === "cartao" ? product.priceCard : product.pricePix;
+      const unitPrice = parsed.data.paymentMethod === "cartao" ? sellablePrice.priceCard : sellablePrice.pricePix;
       const grandTotal = parsed.data.paymentMethod === "cartao" ? totalCard : totalPix;
 
       const order = await prisma.$transaction(async (tx) => {
@@ -362,13 +366,15 @@ export async function POST(request: Request) {
                 sku: productRecord?.sku || product.sku,
                 quantity: parsed.data.quantity,
                 unitPrice: toDecimal(unitPrice),
-                pricePixSnapshot: toDecimal(product.pricePix),
-                priceCardSnapshot: toDecimal(product.priceCard),
+                pricePixSnapshot: toDecimal(sellablePrice.pricePix),
+                priceCardSnapshot: toDecimal(sellablePrice.priceCard),
                 totalPrice: toDecimal(unitPrice * parsed.data.quantity),
                 color: product.colors[0] || null,
                 material: product.material,
                 pricingSnapshot: {
                   version: product.pricingVersion || CATALOG_PRICING_VERSION,
+                  source: sellablePrice.source,
+                  priceFloor: sellablePrice.priceFloor,
                   currency: "BRL",
                   paymentMethod: parsed.data.paymentMethod,
                   quantity: parsed.data.quantity,

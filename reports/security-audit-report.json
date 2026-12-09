@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-07-27T10:02:45.640Z",
+  "generatedAt": "2026-12-09T02:08:44.850Z",
   "ok": true,
   "headers": [
     {
@@ -245,6 +245,11 @@
       "mutates": true
     },
     {
+      "file": "app/api/admin/pricing/preview/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
       "file": "app/api/admin/products/route.ts",
       "protected": true,
       "mutates": true
@@ -256,6 +261,31 @@
     },
     {
       "file": "app/api/admin/products/[id]/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
+      "file": "app/api/admin/projects/import/preview/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
+      "file": "app/api/admin/projects/import/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
+      "file": "app/api/admin/projects/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
+      "file": "app/api/admin/projects/validate/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
+      "file": "app/api/admin/projects/[id]/route.ts",
       "protected": true,
       "mutates": true
     },
@@ -668,6 +698,19 @@
       "hasRateLimit": false
     },
     {
+      "file": "app/api/admin/pricing/preview/route.ts",
+      "sensitive": true,
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "readsBody": true,
+      "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": true
+    },
+    {
       "file": "app/api/admin/products/route.ts",
       "sensitive": true,
       "methods": [
@@ -701,6 +744,68 @@
       ],
       "readsBody": true,
       "readsQuery": true,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": false
+    },
+    {
+      "file": "app/api/admin/projects/import/preview/route.ts",
+      "sensitive": true,
+      "methods": [
+        "POST"
+      ],
+      "readsBody": true,
+      "readsQuery": true,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": true
+    },
+    {
+      "file": "app/api/admin/projects/import/route.ts",
+      "sensitive": true,
+      "methods": [
+        "POST"
+      ],
+      "readsBody": true,
+      "readsQuery": true,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": true
+    },
+    {
+      "file": "app/api/admin/projects/route.ts",
+      "sensitive": true,
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "readsBody": true,
+      "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": true
+    },
+    {
+      "file": "app/api/admin/projects/validate/route.ts",
+      "sensitive": true,
+      "methods": [
+        "POST"
+      ],
+      "readsBody": true,
+      "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": false
+    },
+    {
+      "file": "app/api/admin/projects/[id]/route.ts",
+      "sensitive": true,
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "readsBody": true,
+      "readsQuery": false,
       "protectedAdmin": true,
       "hasValidation": true,
       "hasRateLimit": false
@@ -950,7 +1055,7 @@
         "POST"
       ],
       "readsBody": true,
-      "readsQuery": false,
+      "readsQuery": true,
       "protectedAdmin": false,
       "hasValidation": true,
       "hasRateLimit": true
@@ -974,7 +1079,7 @@
         "POST"
       ],
       "readsBody": true,
-      "readsQuery": false,
+      "readsQuery": true,
       "protectedAdmin": false,
       "hasValidation": true,
       "hasRateLimit": true

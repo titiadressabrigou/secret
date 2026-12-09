@@ -110,3 +110,54 @@ Manter o monólito modular atual. O repositório já concentra storefront/admin,
 - Commit: `dbacc506c26676995c4cb439adafd65a57c6a481`; `git ls-remote origin main` retornou o mesmo SHA.
 - Vercel: deployment `dpl_71j2XChRXph5BFpciXiq41oyw29r` em `READY`, com promote concluído nos três aliases de produção.
 - Produção: `/api/release`, `/`, `/catalogo`, `/carrinho` e `/catalogo/real-001-grinder-3-partes-premium` retornaram `200`; smoke público `38/38`.
+
+## Atualização corrente — Fase 0/1 auditável
+
+Data da execução: 2026-12-09 (UTC; sessão iniciada em 2026-12-08 America/Sao_Paulo).
+
+- Plano mestre lido integralmente: `C:\Users\markkk\Downloads\MDH3D_PLANO_CODEX.md`, SHA-256 `5759D87435EAD65808789D08AB75B4448F9C1B43C0BEC73D70F9621045F09261`; cópia de trabalho em `M:\loja\mdh3d-fase0-artifacts\MDH3D_PLANO_CODEX.md` com o mesmo hash.
+- Backup usado somente para comparação: `M:\loja\mdh3d-fase0-artifacts\mdh3d-tree-afb9ed8.zip`; nenhum reset, limpeza, sobrescrita destrutiva ou migração remota foi executado.
+- Estado antes desta rodada: `bc6f420f3e2553e4387f7bf7934f4ff757462242` em `main`, idêntico ao `origin/main` e ao deployment Vercel `dpl_GS7Qu38kdYPk1zqj2WtPyFA9xFLN` (`READY`). O `/api/release` público respondeu o mesmo SHA; por isso os testes anteriores não mostravam mudança.
+- GitHub conferido pelo conector: `titiadressabrigou/secret`, acesso de push disponível, comparação `bc6f420..main` idêntica antes das alterações desta rodada.
+- Vercel conferida pelo conector: projeto `mdh-3d-store`, Node `24.x`, domínios `www.mdh3d.com.br`, `mdh3d.com.br` e `mdh-3d-store.vercel.app`; nenhum deploy novo foi alegado nesta etapa.
+- Supabase conferido somente em leitura: `jimhpbvmvhgkfrtprvfs` está saudável e expõe 10 tabelas públicas com RLS habilitado e zero registros; `vpuynsrtytsveagsuebh` está saudável, mas a leitura de tabelas falhou por autenticação PostgreSQL. O projeto de produção continua não identificado; nenhuma migration remota foi aplicada.
+
+### Correções implementadas nesta rodada
+
+1. Auditor canônico: `/produto/[slug]` agora é reconhecido como redirect legado para `/catalogo/[slug]`; Product, Review, Breadcrumb e canonical são avaliados no PDP real, sem duplicar JSON-LD.
+2. Copy de confiança: catálogo passou a exibir “Compra segura via checkout externo”, “Feito sob encomenda”, políticas e atendimento humano sem selos fictícios; “Garantia 30 dias” foi removida e substituída por “CDC: 7 dias elegíveis”.
+3. Pricing: `validate-commercial-pricing` foi alinhado ao `calculatePrice`/`priceFloorCents`/`recommendedPriceCents` do Pricing Engine PRO; a auditoria da vitrine consulta o mesmo piso central e não usa mais “custo + 30%” como regra falsa.
+4. Licenças e PI: títulos externos deixaram de entrar no copy público dos 500 itens A1; proveniência `review-required` não é serializada para o cliente. O item continua preservado para revisão administrativa e continua sem checkout direto até licença comercial verificada.
+5. Evidência local: `npm run typecheck`, `npm run pricing:validate-commercial` e `npm run marketplace:audit-phases` passaram; o relatório de fases marcou 87,88%. O audit atual registra zero achados de PI, SEO canônico 100% e catálogo sem Picsum.
+6. Pricing vertical slice: `PRICING_V2=true` passa pelo mesmo `getSellablePrice` em orçamento, pedido direto e preferência Mercado Pago; com a flag ausente/falsa, o preço publicado anterior é preservado. Nenhum preço ativo foi alterado nesta rodada.
+
+### Três modos de diagnóstico solicitados
+
+| Pergunta | Resposta comprovada | Próxima ação |
+|---|---|---|
+| Não abriu por quê? | Antes do código atual, os gates/ambiente externo não tinham prova de banco, Lighthouse e credenciais; não havia evidência de falha específica do browser nesta rodada. | Rodar smoke Playwright e Lighthouse em servidor de produção local e guardar logs.
+| Abriu mas não ficou por quê? | A versão publicada era exatamente `bc6f420` local/GitHub/Vercel; alterações não commitadas não chegaram ao domínio. | Commitar, fazer push, esperar deployment `READY` e conferir `/api/release` pelo novo SHA.
+| Como melhorar ainda? | Faltam homologação Supabase correta, preços abaixo do piso PRO, Meta/Mercado Pago/SMTP reais, analytics runtime, performance lab, restore e fila de produção. | Executar o backlog P0/P1 abaixo sem ativar integrações externas por suposição.
+
+### Backlog rastreável e dependências
+
+| ID | Prioridade | Estado | Dependência | Aceite |
+|---|---|---|---|---|
+| F0-01 | P0 | concluído | nenhuma | hash do plano, backup, identidade e baseline registrados |
+| F0-02 | P0 | concluído | nenhuma | auditoria canônica e relatório reproduzível |
+| F1-01 | P0 | pronto para revisão | aprovação humana de preços | batch de preços PRO, snapshots e rollback sem alterar pedidos antigos |
+| F1-02 | P0 | bloqueado externo | identificar Supabase e credenciais de homologação | backup/restore isolado, contagens e RLS runtime comprovados |
+| F1-03 | P0 | aberto | revisão de dependências | `npm audit` resolvido sem force cego, build e regressão verdes |
+| F2-01 | P1 | parcial | Supabase de homologação | Project Studio persistente, licença, mídia privada e importação idempotente |
+| F3-01 | P1 | parcial | índice remoto | busca lexical/trigram, catálogo, sitemap e feed coerentes |
+| F4-01 | P1 | parcial | baseline de performance | motion acessível, imagens reais, 360/390/768/1440 sem overflow |
+| F5-01 | P1 | bloqueado externo | Meta Business/Coexistence e IA | MDH-01 com ferramentas allowlist, Inbox, handoff e kill switch |
+| F6-01 | P1 | parcial | gateway/frete reais | estoque reservado, produção, margem real e notificações consentidas |
+| F7-01 | P0 | pendente | todos os itens acima | regressão, restore, rollback, treinamento e aceite de produção |
+
+### Bloqueios honestos atuais
+
+- Os 39 produtos da vitrine direta estão abaixo do piso calculado pelo Pricing Engine PRO; não foram reajustados automaticamente porque o plano exige aprovação humana e não permite alterar preço ativo silenciosamente.
+- `DATABASE_URL`, Mercado Pago, SMTP, Meta/WhatsApp e chave de IA não estão disponíveis para uma prova real nesta sessão; as flags continuam desligadas quando exigido.
+- Lighthouse, analytics runtime, Docker e restore remoto ainda não constituem evidência desta rodada.
+- A entrega não será chamada de “100% concluída” até esses gates externos passarem; o código local permanece reversível e pronto para a próxima aprovação.

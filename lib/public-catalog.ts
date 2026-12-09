@@ -105,7 +105,10 @@ export function serializePublicProduct(product: Product): PublicProductPayload {
     pricingMode: product.pricingMode || "faixa-auditada",
     requiresCommercialReview:
       product.pricingMode !== "faixa-auditada" || product.mediaProvenance?.commercialUse === "review-required",
-    mediaProvenance: product.mediaProvenance,
+    mediaProvenance:
+      product.mediaProvenance?.commercialUse === "verified"
+        ? product.mediaProvenance
+        : undefined,
     visualKind: visual.kind,
     visualLabel: visual.label,
     visualStatus: mediaRecord.status,

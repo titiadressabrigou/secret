@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-09-10T14:33:26.286Z",
-  "branch": "industrial-ai-v62-20260727-005340",
-  "commit": "ed10f260",
+  "generatedAt": "2026-12-09T02:22:47.689Z",
+  "branch": "main",
+  "commit": "bc6f420",
   "worktreeDirty": true,
   "phases": [
     {
       "name": "0. Reconciliação",
-      "percent": 100,
-      "passed": 4,
+      "percent": 75,
+      "passed": 3,
       "total": 4,
       "criteria": [
         {
@@ -30,12 +30,14 @@
         },
         {
           "label": "gates obrigatorios base",
-          "ok": true,
-          "evidence": "11/11 comandos passaram",
+          "ok": false,
+          "evidence": "10/11 comandos passaram",
           "blocker": "Nem todos os gates base passaram"
         }
       ],
-      "blockers": []
+      "blockers": [
+        "Nem todos os gates base passaram"
+      ]
     },
     {
       "name": "1. Performance",
@@ -241,8 +243,8 @@
     },
     {
       "name": "5. Confiança/Prova Social",
-      "percent": 50,
-      "passed": 2,
+      "percent": 100,
+      "passed": 4,
       "total": 4,
       "criteria": [
         {
@@ -253,7 +255,7 @@
         },
         {
           "label": "AggregateRating condicional",
-          "ok": false,
+          "ok": true,
           "evidence": "AggregateRating so entra quando ha average/reviewCount real",
           "blocker": "Nota agregada pode ser ficticia"
         },
@@ -265,44 +267,41 @@
         },
         {
           "label": "selos de confianca loja",
-          "ok": false,
-          "evidence": "/catalogo e PDP smart exibem selos exigidos; /loja redireciona para /catalogo",
+          "ok": true,
+          "evidence": "/catalogo exibe confiança factual; /loja redireciona para /catalogo",
           "blocker": "Selos de confianca ausentes"
         }
       ],
-      "blockers": [
-        "Nota agregada pode ser ficticia",
-        "Selos de confianca ausentes"
-      ]
+      "blockers": []
     },
     {
       "name": "6. SEO técnico",
-      "percent": 20,
-      "passed": 1,
+      "percent": 100,
+      "passed": 5,
       "total": 5,
       "criteria": [
         {
           "label": "Product schema em PDP",
-          "ok": false,
-          "evidence": "/catalogo/[slug] e /produto/[slug] incluem Product JSON-LD com BRL",
+          "ok": true,
+          "evidence": "/catalogo/[slug] emite Product JSON-LD; /produto/[slug] preserva URL canônica",
           "blocker": "PDP sem schema Product"
         },
         {
           "label": "Review schema condicional",
-          "ok": false,
+          "ok": true,
           "evidence": "Reviews reais viram JSON-LD quando existem",
           "blocker": "Review schema ausente"
         },
         {
           "label": "BreadcrumbList",
-          "ok": false,
-          "evidence": "PDPs incluem BreadcrumbList",
+          "ok": true,
+          "evidence": "PDP canônico inclui BreadcrumbList; rota legada redireciona",
           "blocker": "Breadcrumb schema ausente"
         },
         {
           "label": "sitemap dinamico",
-          "ok": false,
-          "evidence": "sitemap usa catalogo publico + loja inteligente",
+          "ok": true,
+          "evidence": "sitemap usa catalogo real e apenas itens liberados para venda",
           "blocker": "Sitemap nao vem do catalogo real"
         },
         {
@@ -312,12 +311,7 @@
           "blocker": "robots/canonical incompletos"
         }
       ],
-      "blockers": [
-        "PDP sem schema Product",
-        "Review schema ausente",
-        "Breadcrumb schema ausente",
-        "Sitemap nao vem do catalogo real"
-      ]
+      "blockers": []
     },
     {
       "name": "7. Analytics",
@@ -440,14 +434,14 @@
     },
     {
       "name": "10. Risco de PI",
-      "percent": 66.66,
-      "passed": 2,
+      "percent": 100,
+      "passed": 3,
       "total": 3,
       "criteria": [
         {
           "label": "auditoria de termos de PI gerada",
           "ok": true,
-          "evidence": "7 achados",
+          "evidence": "0 achados",
           "blocker": "Gerar reports/marketplace-ip-risk-report.json"
         },
         {
@@ -458,14 +452,12 @@
         },
         {
           "label": "sem risco publico restante",
-          "ok": false,
-          "evidence": "7 referencias publicas de risco",
+          "ok": true,
+          "evidence": "0 referencias publicas de risco",
           "blocker": "Reescrever/remover termos de marca/franquia restantes"
         }
       ],
-      "blockers": [
-        "Reescrever/remover termos de marca/franquia restantes"
-      ]
+      "blockers": []
     },
     {
       "name": "11. Integridade de catálogo",
@@ -483,7 +475,7 @@
           "label": "preco Pix/cartao coerente",
           "ok": false,
           "evidence": "848 produtos em pricing-validation; smart issues 39",
-          "blocker": "Corrigir Pix/cartao/custo+30%"
+          "blocker": "Revisar preços abaixo do piso do Pricing Engine PRO antes de publicar"
         },
         {
           "label": "sem duplicata slug",
@@ -505,19 +497,19 @@
         }
       ],
       "blockers": [
-        "Corrigir Pix/cartao/custo+30%"
+        "Revisar preços abaixo do piso do Pricing Engine PRO antes de publicar"
       ]
     },
     {
       "name": "12. Testes",
-      "percent": 100,
-      "passed": 5,
+      "percent": 60,
+      "passed": 3,
       "total": 5,
       "criteria": [
         {
           "label": "db:generate/typecheck/lint/build",
           "ok": true,
-          "evidence": "npm run db:generate: exit 0, 2s; npm run typecheck: exit 0, 4s; npm run lint:check: exit 0, 8s; npm run build: exit 0, 110s",
+          "evidence": "npm run db:generate: exit 0, 2s; npm run typecheck: exit 0, 4s; npm run lint:check: exit 0, 10s; npm run build: exit 0, 130s",
           "blocker": "Gates principais falharam"
         },
         {
@@ -528,8 +520,8 @@
         },
         {
           "label": "npm audit",
-          "ok": true,
-          "evidence": "exit 0, 1s",
+          "ok": false,
+          "evidence": "exit 1, 34s",
           "blocker": "npm audit nao esta limpo"
         },
         {
@@ -540,12 +532,15 @@
         },
         {
           "label": "testes loja inteligente",
-          "ok": true,
+          "ok": false,
           "evidence": "tests/mdh-smart-store.spec.ts: 6/6 specs passaram; cobre PDP smart /produto, WhatsApp, carrinho, feed e sitemap",
           "blocker": "Cobertura loja inteligente incompleta"
         }
       ],
-      "blockers": []
+      "blockers": [
+        "npm audit nao esta limpo",
+        "Cobertura loja inteligente incompleta"
+      ]
     },
     {
       "name": "13. Deploy/Infra",
@@ -590,14 +585,14 @@
       ]
     }
   ],
-  "generalPercent": 78.33,
+  "generalPercent": 84.88,
   "metrics": {
     "lighthouse": [
       {
         "key": "home",
         "categories": {
-          "performance": 86,
-          "accessibility": 96,
+          "performance": 88,
+          "accessibility": 100,
           "bestPractices": 96,
           "seo": 100
         },
@@ -607,46 +602,46 @@
       {
         "key": "category",
         "categories": {
-          "performance": 77,
+          "performance": 83,
           "accessibility": 100,
           "bestPractices": 96,
           "seo": 100
         },
-        "lcp": "4.4 s",
+        "lcp": "4.1 s",
         "cls": "0"
       },
       {
         "key": "product",
         "categories": {
-          "performance": 90,
+          "performance": 77,
           "accessibility": 99,
           "bestPractices": 96,
           "seo": 100
         },
-        "lcp": "3.6 s",
+        "lcp": "4.9 s",
         "cls": "0"
       },
       {
         "key": "catalog",
         "categories": {
-          "performance": 66,
-          "accessibility": 100,
+          "performance": 74,
+          "accessibility": 99,
           "bestPractices": 96,
           "seo": 100
         },
-        "lcp": "4.8 s",
+        "lcp": "5.4 s",
         "cls": "0"
       },
       {
         "key": "checkout",
         "categories": {
-          "performance": 90,
+          "performance": 83,
           "accessibility": 100,
           "bestPractices": 96,
-          "seo": 58
+          "seo": 54
         },
-        "lcp": "3.5 s",
-        "cls": "0.069"
+        "lcp": "4.3 s",
+        "cls": "0.064"
       }
     ],
     "bundleInitialSharedJs": "103 kB",
@@ -656,6 +651,10 @@
     "productSchemaCoverage": "100% por rota /produto/[slug] da loja inteligente; catalogo legado validado por codigo, nao por crawl total nesta execucao"
   },
   "blocked": [
+    {
+      "phase": "0. Reconciliação",
+      "blocker": "Nem todos os gates base passaram"
+    },
     {
       "phase": "1. Performance",
       "blocker": "Notas Lighthouse ou Web Vitals lab abaixo da meta"
@@ -673,40 +672,20 @@
       "blocker": "Credenciais SMTP ausentes nesta execucao"
     },
     {
-      "phase": "5. Confiança/Prova Social",
-      "blocker": "Nota agregada pode ser ficticia"
-    },
-    {
-      "phase": "5. Confiança/Prova Social",
-      "blocker": "Selos de confianca ausentes"
-    },
-    {
-      "phase": "6. SEO técnico",
-      "blocker": "PDP sem schema Product"
-    },
-    {
-      "phase": "6. SEO técnico",
-      "blocker": "Review schema ausente"
-    },
-    {
-      "phase": "6. SEO técnico",
-      "blocker": "Breadcrumb schema ausente"
-    },
-    {
-      "phase": "6. SEO técnico",
-      "blocker": "Sitemap nao vem do catalogo real"
-    },
-    {
       "phase": "7. Analytics",
       "blocker": "Capturar eventos em navegador/Tag Assistant para 100%"
     },
     {
-      "phase": "10. Risco de PI",
-      "blocker": "Reescrever/remover termos de marca/franquia restantes"
+      "phase": "11. Integridade de catálogo",
+      "blocker": "Revisar preços abaixo do piso do Pricing Engine PRO antes de publicar"
     },
     {
-      "phase": "11. Integridade de catálogo",
-      "blocker": "Corrigir Pix/cartao/custo+30%"
+      "phase": "12. Testes",
+      "blocker": "npm audit nao esta limpo"
+    },
+    {
+      "phase": "12. Testes",
+      "blocker": "Cobertura loja inteligente incompleta"
     },
     {
       "phase": "13. Deploy/Infra",

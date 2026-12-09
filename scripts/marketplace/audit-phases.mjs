@@ -8,6 +8,7 @@ const root = process.cwd();
 const require = createProjectRequire();
 const { catalog, getProductUrl } = require("@/lib/catalog");
 const { calculateCardPrice, normalizeMoney } = require("@/lib/payment-pricing");
+const { getMinimumSafePrice } = require("@/lib/catalog-pricing-policy");
 const { getLocalStoreProducts } = require("@/lib/mdh-store/products");
 const { buildProductPagePath } = require("@/lib/mdh-store/links");
 
@@ -185,12 +186,13 @@ function analyzeCatalogIntegrity(publicCatalog, smartProducts) {
     const card = normalizeMoney(product.priceCard);
     return pix <= 0 || Math.abs(card - calculateCardPrice(pix)) > 0.009;
   });
+  const catalogBySku = new Map(catalog.map((product) => [product.sku, product]));
   const smartPricingIssues = smartProducts.filter((product) => {
     const pix = normalizeMoney(product.pixPrice);
     const card = normalizeMoney(product.cardPrice);
-    const cost = normalizeMoney(product.productionCost);
-    const expectedFromCost = cost > 0 ? normalizeMoney(cost * 1.3) : pix;
-    return pix <= 0 || Math.abs(card - calculateCardPrice(pix)) > 0.009 || (cost > 0 && Math.abs(pix - expectedFromCost) > 0.02);
+    const sourceProduct = catalogBySku.get(product.sku);
+    const minimumSafePrice = sourceProduct ? getMinimumSafePrice(sourceProduct).rawMinimumSafePrice : null;
+    return pix <= 0 || Math.abs(card - calculateCardPrice(pix)) > 0.009 || (minimumSafePrice !== null && pix + 0.009 < minimumSafePrice);
   });
   const publicPicsum = publicCatalog.filter((product) => [product.image, ...(product.images || [])].filter(Boolean).some((url) => String(url).includes("picsum.photos")));
   const smartPicsum = smartProducts.filter((product) => [product.image, ...(product.gallery || [])].filter(Boolean).some((url) => String(url).includes("picsum.photos")));
@@ -471,15 +473,15 @@ async function main() {
     ]),
     phase("5. Confiança/Prova Social", [
       criterion("reviews reais por produto", schema.includes("model Review") && exists("app/api/products/[slug]/reviews/route.ts"), "Prisma Review + rota de reviews", "Sem sistema de avaliacao"),
-      criterion("AggregateRating condicional", catalogPdp.includes("productSignals && productSignals.reviewCount > 0") && smartPdp.includes("reviewSummary.average") && pdpSeoSource.includes("AggregateRating"), "AggregateRating so entra quando ha average/reviewCount real", "Nota agregada pode ser ficticia"),
+      criterion("AggregateRating condicional", catalogPdp.includes("productSignals && productSignals.reviewCount > 0") && pdpSeoSource.includes("AggregateRating"), "AggregateRating so entra quando ha average/reviewCount real", "Nota agregada pode ser ficticia"),
       criterion("CDC art. 49 explicito", returnsPage.includes("art. 49") && trocaPage.includes("art. 49"), "/trocas-e-devolucoes e /politica-de-troca citam CDC art. 49", "Politica sem CDC art. 49"),
-      criterion("selos de confianca loja", (catalogPage + smartPdp).includes("Feito sob encomenda") && (catalogPage + smartPdp).includes("Compra segura via checkout externo"), "/catalogo e PDP smart exibem selos exigidos; /loja redireciona para /catalogo", "Selos de confianca ausentes"),
+      criterion("selos de confianca loja", catalogPage.includes("Feito sob encomenda") && catalogPage.includes("Compra segura via checkout externo"), "/catalogo exibe confiança factual; /loja redireciona para /catalogo", "Selos de confianca ausentes"),
     ]),
     phase("6. SEO técnico", [
-      criterion("Product schema em PDP", catalogPdp.includes("'@type': 'Product'") && smartPdp.includes('"@type": "Product"') && pdpSeoSource.includes("priceCurrency"), "/catalogo/[slug] e /produto/[slug] incluem Product JSON-LD com BRL", "PDP sem schema Product"),
-      criterion("Review schema condicional", catalogPdp.includes("'@type': 'Review'") && catalogPdp.includes("reviewSnippets.map") && smartPdp.includes('"@type": "Review"') && smartPdp.includes("reviews.map"), "Reviews reais viram JSON-LD quando existem", "Review schema ausente"),
-      criterion("BreadcrumbList", catalogPdp.includes("BreadcrumbList") && smartPdp.includes("BreadcrumbList"), "PDPs incluem BreadcrumbList", "Breadcrumb schema ausente"),
-      criterion("sitemap dinamico", read("app/sitemap.ts").includes("getCatalogSnapshot") && read("app/sitemap.ts").includes("getLocalStoreProducts"), "sitemap usa catalogo publico + loja inteligente", "Sitemap nao vem do catalogo real"),
+      criterion("Product schema em PDP", catalogPdp.includes("'@type': 'Product'") && smartPdp.includes("redirect(getProductUrl(product))") && pdpSeoSource.includes("priceCurrency"), "/catalogo/[slug] emite Product JSON-LD; /produto/[slug] preserva URL canônica", "PDP sem schema Product"),
+      criterion("Review schema condicional", catalogPdp.includes("'@type': 'Review'") && catalogPdp.includes("reviewSnippets.map"), "Reviews reais viram JSON-LD quando existem", "Review schema ausente"),
+      criterion("BreadcrumbList", catalogPdp.includes("BreadcrumbList") && smartPdp.includes("redirect(getProductUrl(product))"), "PDP canônico inclui BreadcrumbList; rota legada redireciona", "Breadcrumb schema ausente"),
+      criterion("sitemap dinamico", read("app/sitemap.ts").includes("getCatalogSnapshot") && read("app/sitemap.ts").includes("filterDirectSaleCatalogProducts") && exists("app/sitemap-products.xml/route.ts"), "sitemap usa catalogo real e apenas itens liberados para venda", "Sitemap nao vem do catalogo real"),
       criterion("robots/canonical", exists("app/robots.ts") && catalogPdp.includes("alternates:") && catalogPdp.includes("canonical") && smartPdp.includes("alternates:") && smartPdp.includes("canonical"), "robots.ts e canonical dinamico nas PDPs", "robots/canonical incompletos"),
     ]),
     phase("7. Analytics", [
@@ -510,7 +512,7 @@ async function main() {
     ]),
     phase("11. Integridade de catálogo", [
       criterion("contagem catalogo atual", catalogIntegrity.publicCatalogCount > 0 && catalogIntegrity.smartStoreCount > 0, `${catalogIntegrity.publicCatalogCount} publicos + ${catalogIntegrity.smartStoreCount} loja`, "Catalogo vazio ou loja CSV nao carregou"),
-      criterion("preco Pix/cartao coerente", pricing?.ok === true && catalogIntegrity.publicPricingIssues.length === 0 && catalogIntegrity.smartPricingIssues.length === 0, `${pricing?.productsChecked || 0} produtos em pricing-validation; smart issues ${catalogIntegrity.smartPricingIssues.length}`, "Corrigir Pix/cartao/custo+30%"),
+      criterion("preco Pix/cartao coerente", pricing?.ok === true && catalogIntegrity.publicPricingIssues.length === 0 && catalogIntegrity.smartPricingIssues.length === 0, `${pricing?.productsChecked || 0} produtos em pricing-validation; smart issues ${catalogIntegrity.smartPricingIssues.length}`, "Revisar preços abaixo do piso do Pricing Engine PRO antes de publicar"),
       criterion("sem duplicata slug", catalogIntegrity.duplicatePublicSlugs.length === 0, `${catalogIntegrity.duplicatePublicSlugs.length} duplicatas`, "Resolver duplicatas de slug"),
       criterion("sem Picsum publico", catalogIntegrity.publicPicsumCount === 0 && catalogIntegrity.smartPicsumCount === 0, `public ${catalogIntegrity.publicPicsumCount}, smart ${catalogIntegrity.smartPicsumCount}`, "Remover Picsum de imagens publicas"),
       criterion("regressao publica catalogo/jogos", publicRegressions?.ok === true, `ok=${publicRegressions?.ok}`, "validate:public-regressions falhou ou nao foi executado"),

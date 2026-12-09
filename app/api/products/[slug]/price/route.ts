@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { findProduct, findProductBySlug } from "@/lib/catalog";
 import { calculateCardPrice, roundToCents } from "@/lib/payment-pricing";
+import { calculatePrice } from "@/src/lib/priceops/pro";
+import { CATALOG_PRICING_VERSION, getMinimumSafePrice, getSellablePrice } from "@/lib/catalog-pricing-policy";
+import { isPricingV2Enabled } from "@/lib/env";
 
 const priceSchema = z.object({
   material: z.string().trim().max(40).default("PLA Premium"),
@@ -53,7 +56,33 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const materialMultiplier = materialMultipliers[materialKey] || materialMultipliers[product.material.toLowerCase()] || 1;
   const prazoMultiplier = prazoMultipliers[parsed.data.prazo];
   const colorMultiplier = /silk|metal|transparente|glitter/i.test(parsed.data.color) ? 1.04 : 1;
-  const unitPix = roundMoney(product.pricePix * materialMultiplier * prazoMultiplier * colorMultiplier);
+  let unitPix = roundMoney(product.pricePix * materialMultiplier * prazoMultiplier * colorMultiplier);
+  let pricingVersion = "published-price-v1";
+  let priceFloor: number | null = null;
+
+  if (isPricingV2Enabled()) {
+    const pricing = getMinimumSafePrice(product);
+    const adjustedCost = Math.max(
+      1,
+      Math.ceil(pricing.totalCost * materialMultiplier * prazoMultiplier * colorMultiplier * 100)
+    );
+    const quote = calculatePrice(
+      { currency: "BRL", directCostCents: adjustedCost },
+      {
+        version: CATALOG_PRICING_VERSION,
+        currency: "BRL",
+        variableFeeBps: 0,
+        targetMarginBps: Math.round(pricing.minimumMargin * 10_000),
+        reserveBps: 0,
+        minimumPriceCents: Math.max(1, Math.round(getSellablePrice(product).pricePix * 100)),
+        commercialStepCents: 500,
+        commercialEndingCents: 490,
+      }
+    );
+    unitPix = quote.recommendedPriceCents / 100;
+    pricingVersion = CATALOG_PRICING_VERSION;
+    priceFloor = quote.priceFloorCents / 100;
+  }
   const unitCard = calculateCardPrice(unitPix);
 
   return NextResponse.json({
@@ -67,6 +96,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     unitCard,
     totalPix: roundMoney(unitPix * parsed.data.quantity),
     totalCard: roundMoney(unitCard * parsed.data.quantity),
+    pricingVersion,
+    priceFloor,
     productionWindow:
       parsed.data.prazo === "express"
         ? "24h a 48h sob confirmação"

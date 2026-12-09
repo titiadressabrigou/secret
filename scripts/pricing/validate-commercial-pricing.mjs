@@ -42,7 +42,9 @@ assert.ok(defaults.failure >= 10);
 assert.ok(defaults.overhead >= 10);
 assert.ok(defaults.margin >= 35);
 
-assert.match(policy, /priceForGrossMargin/);
+assert.match(policy, /calculatePrice/);
+assert.match(policy, /priceFloorCents/);
+assert.match(policy, /recommendedPriceCents/);
 assert.match(policy, /recommendedPixPrice/);
 assert.match(policy, /failureReserve/);
 assert.match(catalog, /commercialPolicy\.recommendedPixPrice/);

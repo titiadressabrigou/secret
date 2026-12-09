@@ -1,20 +1,20 @@
 # Score Commerce OS MDH3D
 
-Gerado em: 2026-06-25T01:49:41.450Z
+Gerado em: 2026-12-09T02:23:06.153Z
 
 | Pilar | Score |
 | --- | ---: |
-| E-commerce operacional | 100/100 |
+| E-commerce operacional | 75/100 |
 | Catalogo visual + WhatsApp | 100/100 |
 | Omnichannel marketplace | 100/100 |
 
-Status final: PASSOU
+Status final: NAO PASSOU
 
 ## Evidencias usadas
 
 - Catalogo publico oficial: 843 produtos
 - Jogos publicos: 11
-- Feed Meta: 840 produtos, 3 ignorados
+- Feed Meta: 39 produtos, 499 ignorados
 - Pricing: 848 produtos validados
 - Picsum publico/smart: 0 / 0
 - Security audit: ok
@@ -32,4 +32,10 @@ Status final: PASSOU
 
 ## Blockers reais
 
-- Nenhum blocker real de runtime/produção nos checks atuais.
+- 0. Reconciliação: Nem todos os gates base passaram
+- 11. Integridade de catálogo: Revisar preços abaixo do piso do Pricing Engine PRO antes de publicar
+- 12. Testes: npm audit nao esta limpo
+- 12. Testes: Cobertura loja inteligente incompleta
+- 13. Deploy/Infra: Registrar deploy Vercel final desta rodada
+- ecommerce:catalog_integrity
+- ecommerce:no_runtime_phase_blockers

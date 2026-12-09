@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, Lock, Package, RotateCcw, ShieldCheck, ShoppingBag, Star, Zap } from "lucide-react";
+import { BadgeCheck, Lock, Package, ShieldCheck, ShoppingBag, Star, Zap } from "lucide-react";
 import type { ProductAvailabilityMode } from "@/lib/product-availability";
 
 export function TrustBadges() {
@@ -10,7 +10,7 @@ export function TrustBadges() {
         [
           [Lock, "Pagamento seguro"],
           [Package, "Entrega rastreada"],
-          [RotateCcw, "Garantia 30 dias"],
+          [ShieldCheck, "CDC: 7 dias elegíveis"],
           [ShieldCheck, "Compra protegida"],
         ] as const
       ).map(([Icon, text]) => (

@@ -175,3 +175,19 @@ export function getRecommendedPixPrice(product: Product) {
 export function getRecommendedCardPrice(product: Product) {
   return calculateCardPrice(getRecommendedPixPrice(product));
 }
+
+export function getSellablePrice(product: Product) {
+  const pricing = getMinimumSafePrice(product);
+  const currentPix = normalizeMoney(product.pricePix);
+  const currentCard = normalizeMoney(product.priceCard);
+  const pricePix = Math.max(currentPix, pricing.recommendedPixPrice);
+  const priceCard = Math.max(currentCard, calculateCardPrice(pricePix));
+
+  return {
+    pricePix: roundToCents(pricePix),
+    priceCard: roundToCents(priceCard),
+    priceFloor: pricing.rawMinimumSafePrice,
+    pricingVersion: CATALOG_PRICING_VERSION,
+    source: pricing.recommendedPixPrice > currentPix ? "pricing-engine-floor" : "published-price",
+  } as const;
+}

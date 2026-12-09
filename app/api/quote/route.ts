@@ -8,6 +8,8 @@ import { estimateDeliveryFeeKm } from "@/lib/delivery";
 import { sanitizeEmail, sanitizeMetadataRecord, sanitizePlainText } from "@/lib/sanitize";
 import { enqueueStlProcessingJob } from "@/lib/async-stl-processing";
 import { storeUploadFile } from "@/lib/upload-storage";
+import { getSellablePrice } from "@/lib/catalog-pricing-policy";
+import { isPricingV2Enabled } from "@/lib/env";
 
 function buildRequestId(prefix = 'MDH') {
   return `${prefix}-${Date.now().toString().slice(-8)}`;
@@ -133,6 +135,9 @@ export async function POST(request: Request) {
   }
   const quoteId = `Q-${Date.now()}`;
   const deliveryFee = parsed.data.distanceKm ? estimateDeliveryFeeKm(parsed.data.distanceKm) : 0;
+  const sellablePrice = isPricingV2Enabled()
+    ? getSellablePrice(product)
+    : { pricePix: product.pricePix, priceCard: product.priceCard, pricingVersion: "published-price-v1", source: "published-price" };
   const result = await storeRecord('quotes', {
     quote_id: quoteId,
     product_id: product.id,
@@ -145,10 +150,12 @@ export async function POST(request: Request) {
     colorpreference: parsed.data.colorPreference,
     paymentmethod: parsed.data.paymentMethod,
     notes: parsed.data.notes,
-    estimated_price_pix: product.pricePix,
-    estimated_price_card: product.priceCard,
+    estimated_price_pix: sellablePrice.pricePix,
+    estimated_price_card: sellablePrice.priceCard,
+    pricing_version: sellablePrice.pricingVersion,
+    pricing_source: sellablePrice.source,
     estimated_delivery_fee: deliveryFee,
-    estimated_total_pix: Number((product.pricePix + deliveryFee).toFixed(2)),
+    estimated_total_pix: Number((sellablePrice.pricePix + deliveryFee).toFixed(2)),
     created_at: new Date().toISOString(),
   } as Record<string, unknown>);
   if (!result.ok) {

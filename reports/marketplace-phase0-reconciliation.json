@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-09-10T14:00:53.717Z",
-  "branch": "industrial-ai-v62-20260727-005340",
-  "commit": "ed10f260",
-  "remote": "https://github.com/markmathiasx/secret.git",
+  "generatedAt": "2026-12-09T02:22:44.503Z",
+  "branch": "main",
+  "commit": "bc6f420",
+  "remote": "https://github.com/titiadressabrigou/secret.git",
   "requiredInventory": [
     {
       "file": "AGENTS.md",
@@ -97,15 +97,15 @@
   ],
   "statusCounts": {
     "PARCIAL_ESTATICO": 17,
-    "PARCIAL_COM_COMANDOS": 1,
+    "FALHA_OU_PENDENTE": 1,
     "A_VERIFICAR": 33,
     "NAO_COMPROVADO": 8
   },
   "phaseProgress": [
     {
       "phase": "Fase 0 - Reconciliacao",
-      "percent": "90%",
-      "status": "Fase 0 estatica criada; gates obrigatorios registrados",
+      "percent": "80%",
+      "status": "Fase 0 estatica criada; gates com falha/pendencia",
       "evidence": "Fontes presentes: 18/18; afirmacoes classificadas: 59; gates registrados: sim."
     },
     {
@@ -242,8 +242,8 @@
     {
       "item": "Nunca declarar tarefa concluída sem lint, typecheck, build, validate:assets e test:images.",
       "source": "AGENTS.md:16",
-      "status": "PARCIAL_COM_COMANDOS",
-      "evidence": "testes_gates: Comandos registrados em 2026-07-27T10:00:37.918Z passaram: npm run db:generate, npm run typecheck, npm run lint:check, npm run build, npm run validate:industrial-ui, npm run validate:auth, npm run validate:db-storage, npm run validate:private-routes, npm run validate:public-regressions, npm run security:audit, npm audit --audit-level=low."
+      "status": "FALHA_OU_PENDENTE",
+      "evidence": "testes_gates: 10 comando(s) passaram; pendencias/falhas: npm audit --audit-level=low: exit 1."
     },
     {
       "item": "Para execuções do marketplace MDH 3D nível Apple/ML/AliExpress/Shopee, seguir `docs/CODEX_EXECUTION_PROTOCOL.md`: executar a Fase 0 antes das demais, manter `RELATORIO-EXECUCAO-MARKETPLACE.md` incremental e nunca marcar fase como 100% sem evidência objetiva em código, comandos e validação local/produção.",

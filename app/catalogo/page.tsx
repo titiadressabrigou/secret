@@ -30,6 +30,19 @@ export default async function CatalogPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, "\\u003c") }} />
       <p className="text-xs text-slate-300"><Link href="/">Início</Link> / Catálogo</p>
       <div className="experience-section-heading mt-6"><div><p className="section-kicker">Explore as possibilidades</p><h1 className="!text-4xl !font-semibold !tracking-tight">Sua próxima peça está aqui.</h1><p>Escolha o que combina com você. Veja opções de tamanho, material e prazo em cada produto.</p></div><Link href="/sob-medida" className="btn-secondary">Quero algo sob medida ↗</Link></div>
+      <section aria-label="Confiança e compra" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          ["Compra segura via checkout externo", "O pagamento é confirmado pelo provedor antes da produção."],
+          ["Feito sob encomenda", "Quando indicado no item, produzimos após a confirmação do pedido."],
+          ["Políticas claras", "Consulte envio, troca e o CDC antes de finalizar."],
+          ["Atendimento humano", "Fale com a equipe pelo WhatsApp quando precisar de orientação."],
+        ].map(([title, body]) => (
+          <div key={title} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+            <p className="text-sm font-semibold text-white">{title}</p>
+            <p className="mt-1 text-xs leading-5 text-white/55">{body}</p>
+          </div>
+        ))}
+      </section>
       <CatalogDirectories products={catalog} />
       <CatalogExplorerLoader initialProducts={initialProducts} expectedTotal={catalog.length} initialOrder="Destaques" prioritizeInitialImages />
     </div>

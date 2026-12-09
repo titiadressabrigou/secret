@@ -15,7 +15,8 @@ import { findStorefrontProductById } from "@/lib/products";
 import { findProduct } from "@/lib/catalog";
 import { quoteBestShipping } from "@/lib/melhor-envio";
 import { storeRecord } from "@/lib/storage";
-import { CATALOG_PRICING_VERSION } from "@/lib/catalog-pricing-policy";
+import { CATALOG_PRICING_VERSION, getSellablePrice } from "@/lib/catalog-pricing-policy";
+import { isPricingV2Enabled } from "@/lib/env";
 import { logStructured } from "@/lib/logger";
 
 const preferenceSchema = z.object({
@@ -98,12 +99,15 @@ function resolveOrderItems(items: z.infer<typeof preferenceSchema>["items"]) {
     const storefrontProduct = findStorefrontProductById(item.productId);
     if (storefrontProduct) {
       const catalogProduct = storefrontProduct.sourceId ? findProduct(storefrontProduct.sourceId) : findProduct(item.productId);
+      const sellablePrice = catalogProduct && isPricingV2Enabled()
+        ? getSellablePrice(catalogProduct)
+        : { pricePix: storefrontProduct.pricePix, priceCard: storefrontProduct.priceCard };
       return {
         productId: item.productId,
         quantity: item.quantity,
         title: storefrontProduct.name,
-        pricePix: storefrontProduct.pricePix,
-        priceCard: storefrontProduct.priceCard,
+        pricePix: sellablePrice.pricePix,
+        priceCard: sellablePrice.priceCard,
         image: storefrontProduct.images[0],
         personalizationText: item.personalizationText || undefined,
         sku: storefrontProduct.sku,
@@ -119,13 +123,16 @@ function resolveOrderItems(items: z.infer<typeof preferenceSchema>["items"]) {
     if (!catalogProduct) {
       throw new Error(`Produto inválido: ${item.productId}`);
     }
+    const sellablePrice = isPricingV2Enabled()
+      ? getSellablePrice(catalogProduct)
+      : { pricePix: catalogProduct.pricePix, priceCard: catalogProduct.priceCard };
 
     return {
       productId: item.productId,
       quantity: item.quantity,
       title: catalogProduct.name,
-      pricePix: catalogProduct.pricePix,
-      priceCard: catalogProduct.priceCard,
+      pricePix: sellablePrice.pricePix,
+      priceCard: sellablePrice.priceCard,
       image: catalogProduct.images?.[0] || catalogProduct.image,
       personalizationText: item.personalizationText || undefined,
       sku: catalogProduct.sku,
