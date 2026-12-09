@@ -24,6 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/atendimento",
     "/jogue",
     "/imagem-para-impressao-3d",
+    "/projetos",
     "/chaveiros-personalizados",
     "/presentes-ate-50",
     "/organizadores",

@@ -169,6 +169,62 @@ enum ProjectLicenseStatus {
   EXPIRED
 }
 
+enum PricingVersionStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum PriceBatchStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  PUBLISHED
+  REJECTED
+  ROLLED_BACK
+}
+
+enum ReservationStatus {
+  ACTIVE
+  RELEASED
+  CONSUMED
+  EXPIRED
+}
+
+enum StockMovementType {
+  INBOUND
+  RESERVE
+  RELEASE
+  CONSUME
+  ADJUSTMENT
+  RETURN
+}
+
+enum ProductionJobStatus {
+  QUEUED
+  PRINTING
+  QUALITY_ASSURANCE
+  PACKED
+  SHIPPED
+  FAILED
+  CANCELED
+}
+
+enum ConversationMode {
+  BOT_ACTIVE
+  HUMAN_PENDING
+  HUMAN_ACTIVE
+  RESOLVED
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+  CANCELED
+}
+
 model User {
   id                String         @id @default(cuid())
   name              String?
@@ -231,6 +287,16 @@ model User {
   createdProjectImports ProjectImportJob[] @relation("ProjectImportCreator")
   supportConversations SupportConversation[]
   auditLogs         AuditLog[]        @relation("AuditLogActor")
+  pricingVersionsCreated PricingVersion[] @relation("PricingVersionCreator")
+  priceBatchesCreated PriceBatch[] @relation("PriceBatchCreator")
+  priceBatchesApproved PriceBatch[] @relation("PriceBatchApprover")
+  stockMovements StockMovement[] @relation("StockMovementActor")
+  productionJobsCreated ProductionJob[] @relation("ProductionJobCreator")
+  productionEventsCreated ProductionEvent[] @relation("ProductionEventActor")
+  inboxAssignments ConversationAssignment[] @relation("ConversationAssignmentAssignee")
+  handoffEvents HandoffEvent[] @relation("HandoffEventActor")
+  knowledgeArticlesUpdated KnowledgeArticle[] @relation("KnowledgeArticleUpdater")
+  digitalEntitlements DigitalEntitlement[] @relation("DigitalEntitlementUser")
 }
 
 model UserProfile {
@@ -511,6 +577,12 @@ model Product {
   flashSales           FlashSale[]
   overrides            ProductOverride[]
   projects             Project[]
+  pricingBatchItems    PriceBatchItem[]
+  stockReservations    StockReservation[]
+  stockMovements       StockMovement[]
+  productionJobs       ProductionJob[]
+  searchIndex          ProductSearchIndex?
+  digitalEntitlements  DigitalEntitlement[]
 
   @@index([categoryId])
   @@index([costingUpdatedAt])
@@ -577,6 +649,10 @@ model ProductVariant {
   inventory   Inventory?
   cartItems   CartItem[]
   orderItems  OrderItem[]
+  pricingBatchItems PriceBatchItem[]
+  stockReservations StockReservation[]
+  stockMovements StockMovement[]
+  productionJobs ProductionJob[]
 
   @@index([productId])
 }
@@ -727,6 +803,9 @@ model Order {
   questions         Question[]
   chatThreads       ChatThread[]
   supportConversations SupportConversation[]
+  stockReservations StockReservation[]
+  productionJobs ProductionJob[]
+  digitalEntitlements DigitalEntitlement[]
 
   @@index([buyerId, createdAt])
   @@index([sellerId, createdAt])
@@ -758,6 +837,7 @@ model OrderItem {
   order              Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product            Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
   variant            ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  productionJobs     ProductionJob[]
 
   @@index([orderId])
 }
@@ -834,6 +914,8 @@ model CatalogReview {
   rating           Int
   title            String?
   body             String?
+  photos           String[] @default([])
+  videos           String[] @default([])
   verifiedPurchase Boolean  @default(false)
   approved         Boolean  @default(false)
   createdAt        DateTime @default(now())
@@ -900,6 +982,10 @@ model ChatThread {
   order         Order?         @relation(fields: [orderId], references: [id], onDelete: SetNull)
   product       Product?       @relation(fields: [productId], references: [id], onDelete: SetNull)
   messages      ChatMessage[]
+  assignments   ConversationAssignment[]
+  handoffEvents HandoffEvent[]
+  outboxMessages MessageOutbox[]
+  aiRuns        AiRun[]
 
   @@index([buyerId, sellerId])
   @@index([orderId])
@@ -1142,6 +1228,7 @@ model FileAsset {
   quoteRequests QuoteRequest[] @relation("QuoteRequestReferenceFile")
   projectAssets ProjectAsset[]
   licenseEvidence ProjectLicense[] @relation("ProjectLicenseEvidence")
+  digitalEntitlements DigitalEntitlement[]
 
   @@index([ownerUserId, createdAt])
   @@index([purpose, createdAt])
@@ -1438,4 +1525,353 @@ model PasswordResetOTP {
 
   @@index([phone, used])
   @@index([expiresAt])
+}
+
+model PricingVersion {
+  id        String               @id @default(cuid())
+  version   String               @unique
+  status    PricingVersionStatus @default(DRAFT)
+  currency  String               @default("BRL")
+  policy    Json
+  createdBy String?
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+  creator   User?                @relation("PricingVersionCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  batches   PriceBatch[]
+
+  @@index([status, updatedAt])
+}
+
+model PriceBatch {
+  id               String          @id @default(cuid())
+  pricingVersionId String
+  status           PriceBatchStatus @default(DRAFT)
+  createdBy        String?
+  approvedBy       String?
+  approvalNote     String?
+  expectedRevision Int?
+  version          Int             @default(1)
+  publishedAt      DateTime?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  pricingVersion   PricingVersion  @relation(fields: [pricingVersionId], references: [id], onDelete: Restrict)
+  creator          User?           @relation("PriceBatchCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  approver         User?           @relation("PriceBatchApprover", fields: [approvedBy], references: [id], onDelete: SetNull)
+  items            PriceBatchItem[]
+
+  @@index([status, updatedAt])
+  @@index([createdBy, createdAt])
+}
+
+model PriceBatchItem {
+  id               String   @id @default(cuid())
+  batchId          String
+  productId        String
+  variantId        String?
+  currentPricePix  Decimal  @db.Decimal(10, 2)
+  currentPriceCard Decimal  @db.Decimal(10, 2)
+  proposedPricePix Decimal  @db.Decimal(10, 2)
+  proposedPriceCard Decimal @db.Decimal(10, 2)
+  floorPrice       Decimal  @db.Decimal(10, 2)
+  costSnapshot     Json
+  reason           String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  batch            PriceBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  product          Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant          ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@unique([batchId, productId, variantId])
+  @@index([productId, createdAt])
+}
+
+model StockReservation {
+  id             String            @id @default(cuid())
+  orderId        String?
+  cartId         String?
+  productId      String?
+  variantId      String?
+  quantity       Int
+  status         ReservationStatus @default(ACTIVE)
+  idempotencyKey String            @unique
+  expiresAt      DateTime
+  releasedAt     DateTime?
+  consumedAt     DateTime?
+  metadata       Json?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  order          Order?            @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  product        Product?          @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant        ProductVariant?   @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId, status])
+  @@index([productId, status, expiresAt])
+  @@index([expiresAt, status])
+}
+
+model StockMovement {
+  id           String            @id @default(cuid())
+  productId    String?
+  variantId    String?
+  type         StockMovementType
+  quantity     Int
+  referenceType String?
+  referenceId  String?
+  reason       String
+  createdBy    String?
+  metadata     Json?
+  createdAt    DateTime          @default(now())
+  product      Product?          @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant      ProductVariant?   @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  actor        User?             @relation("StockMovementActor", fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@index([productId, createdAt])
+  @@index([type, createdAt])
+  @@index([referenceType, referenceId])
+}
+
+model Material {
+  id              String   @id @default(cuid())
+  name            String
+  kind            String
+  manufacturer    String?
+  color           String?
+  costCentsPerKg  Int
+  usefulGrams     Int      @default(1000)
+  active          Boolean  @default(true)
+  metadata        Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  lots            MaterialLot[]
+
+  @@unique([name, kind, color])
+  @@index([active, kind])
+}
+
+model MaterialLot {
+  id             String   @id @default(cuid())
+  materialId     String
+  lotCode        String
+  purchasedGrams Int
+  remainingGrams Int
+  costCentsPerKg Int
+  purchasedAt    DateTime?
+  expiresAt      DateTime?
+  metadata       Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  material       Material @relation(fields: [materialId], references: [id], onDelete: Restrict)
+
+  @@unique([materialId, lotCode])
+  @@index([remainingGrams, expiresAt])
+}
+
+model Printer {
+  id              String   @id @default(cuid())
+  name            String   @unique
+  model           String?
+  status          String   @default("available")
+  productiveHours Decimal  @db.Decimal(10, 2) @default(0)
+  hourlyRateCents Int      @default(0)
+  metadata        Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  jobs            ProductionJob[]
+
+  @@index([status, updatedAt])
+}
+
+model ProductionJob {
+  id               String             @id @default(cuid())
+  orderId          String?
+  orderItemId      String?
+  productId        String?
+  variantId        String?
+  printerId        String?
+  createdBy        String?
+  status           ProductionJobStatus @default(QUEUED)
+  priority         Int                @default(0)
+  quantity         Int                @default(1)
+  material         String?
+  color            String?
+  plannedMinutes   Int?
+  actualMinutes    Int?
+  plannedGrams     Int?
+  actualGrams      Int?
+  dueAt            DateTime?
+  startedAt        DateTime?
+  completedAt      DateTime?
+  failureReason    String?
+  metadata         Json?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  order            Order?             @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  orderItem        OrderItem?         @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+  product          Product?           @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant          ProductVariant?    @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  printer          Printer?           @relation(fields: [printerId], references: [id], onDelete: SetNull)
+  creator          User?              @relation("ProductionJobCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  events           ProductionEvent[]
+
+  @@index([status, priority, dueAt])
+  @@index([orderId, createdAt])
+  @@index([productId, status])
+}
+
+model ProductionEvent {
+  id          String   @id @default(cuid())
+  jobId       String
+  type        String
+  message     String?
+  metadata    Json?
+  createdBy   String?
+  createdAt   DateTime @default(now())
+  job         ProductionJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  actor       User?    @relation("ProductionEventActor", fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@index([jobId, createdAt])
+  @@index([type, createdAt])
+}
+
+model ProductSearchIndex {
+  id              String   @id @default(cuid())
+  productId       String   @unique
+  normalizedText  String   @db.Text
+  synonyms        String[] @default([])
+  availability    String   @default("available")
+  relevanceScore  Decimal  @db.Decimal(8, 3) @default(0)
+  indexedAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([availability, updatedAt])
+}
+
+model ConversationAssignment {
+  id         String   @id @default(cuid())
+  threadId   String
+  assigneeId String?
+  status     String   @default("active")
+  reason     String?
+  assignedAt DateTime @default(now())
+  releasedAt DateTime?
+  thread     ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  assignee   User?    @relation("ConversationAssignmentAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  @@index([threadId, status])
+  @@index([assigneeId, status])
+}
+
+model HandoffEvent {
+  id          String           @id @default(cuid())
+  threadId    String
+  fromMode    ConversationMode
+  toMode      ConversationMode
+  reason      String
+  summary     String?
+  createdBy   String?
+  createdAt   DateTime         @default(now())
+  thread      ChatThread       @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  actor       User?            @relation("HandoffEventActor", fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@index([threadId, createdAt])
+  @@index([toMode, createdAt])
+}
+
+model MessageOutbox {
+  id               String       @id @default(cuid())
+  threadId         String
+  channel          String
+  body             String       @db.Text
+  status           OutboxStatus @default(PENDING)
+  idempotencyKey   String       @unique
+  attempts         Int          @default(0)
+  scheduledAt      DateTime     @default(now())
+  sentAt           DateTime?
+  providerMessageId String?
+  lastError        String?
+  payload          Json?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  thread           ChatThread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([status, scheduledAt])
+  @@index([threadId, createdAt])
+}
+
+model WebhookEvent {
+  id                String   @id @default(cuid())
+  provider          String
+  externalEventId   String
+  signatureValid    Boolean  @default(false)
+  status            String   @default("RECEIVED")
+  attempts          Int      @default(0)
+  payload           Json
+  receivedAt        DateTime @default(now())
+  processedAt       DateTime?
+  lastError         String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([provider, externalEventId])
+  @@index([provider, status, receivedAt])
+}
+
+model AiRun {
+  id            String   @id @default(cuid())
+  threadId      String?
+  provider      String
+  model         String
+  promptVersion String
+  status        String   @default("COMPLETED")
+  toolCalls     Json?
+  response      Json?
+  inputTokens   Int?
+  outputTokens  Int?
+  errorCode     String?
+  createdAt     DateTime @default(now())
+  thread        ChatThread? @relation(fields: [threadId], references: [id], onDelete: SetNull)
+
+  @@index([threadId, createdAt])
+  @@index([status, createdAt])
+}
+
+model KnowledgeArticle {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  content     String   @db.Text
+  status      String   @default("DRAFT")
+  tags        String[] @default([])
+  updatedBy   String?
+  publishedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  updater     User?    @relation("KnowledgeArticleUpdater", fields: [updatedBy], references: [id], onDelete: SetNull)
+
+  @@index([status, publishedAt])
+}
+
+model DigitalEntitlement {
+  id             String   @id @default(cuid())
+  userId         String
+  orderId        String
+  productId      String
+  fileAssetId    String?
+  tokenHash      String   @unique
+  status         String   @default("ACTIVE")
+  downloadCount  Int      @default(0)
+  downloadLimit  Int      @default(5)
+  expiresAt      DateTime?
+  lastDownloadedAt DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation("DigitalEntitlementUser", fields: [userId], references: [id], onDelete: Cascade)
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  fileAsset      FileAsset? @relation(fields: [fileAssetId], references: [id], onDelete: SetNull)
+
+  @@index([userId, status])
+  @@index([orderId])
+  @@index([productId, status])
 }

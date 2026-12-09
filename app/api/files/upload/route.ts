@@ -9,15 +9,17 @@ import { recordAuthAudit } from "@/lib/auth/audit";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const PURPOSES = new Set(["quote-reference", "quote-model", "product-public", "admin-private"]);
+const PURPOSES = new Set(["quote-reference", "quote-model", "product-public", "admin-private", "review-media"]);
 
 function normalizePurpose(value: FormDataEntryValue | null) {
   const purpose = typeof value === "string" ? value.trim() : "";
   return PURPOSES.has(purpose) ? purpose : "quote-reference";
 }
 
-function profileForPurpose(purpose: string): "image" | "model" {
-  return purpose === "quote-model" ? "model" : "image";
+function profileForPurpose(purpose: string, mimeType?: string): "image" | "model" | "video" {
+  if (purpose === "quote-model") return "model";
+  if (purpose === "review-media" && mimeType?.startsWith("video/")) return "video";
+  return "image";
 }
 
 export async function POST(request: Request) {
@@ -44,9 +46,9 @@ export async function POST(request: Request) {
     return applyNoStoreHeaders(NextResponse.json({ ok: false, error: "Arquivo obrigatório." }, { status: 400 }));
   }
 
-  const profile = profileForPurpose(purpose);
+  const profile = profileForPurpose(purpose, file.type);
   const validation = await validateUploadFile(file, profile, {
-    maxBytes: profile === "model" ? 50 * 1024 * 1024 : 10 * 1024 * 1024,
+    maxBytes: profile === "model" ? 50 * 1024 * 1024 : profile === "video" ? 25 * 1024 * 1024 : 10 * 1024 * 1024,
   });
 
   if (!validation.ok) {

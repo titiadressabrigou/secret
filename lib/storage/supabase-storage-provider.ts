@@ -82,3 +82,12 @@ export function getSupabaseStorageProvider(): FileStorageProvider | null {
     },
   };
 }
+
+export async function createPrivateSignedUrl(input: { bucket: string; path: string; expiresInSeconds?: number }) {
+  const { url, serviceRole } = getSupabaseEnv();
+  if (!url || !serviceRole) return null;
+  const supabase = createClient(url, serviceRole, { auth: { autoRefreshToken: false, persistSession: false } });
+  const { data, error } = await supabase.storage.from(input.bucket).createSignedUrl(input.path, input.expiresInSeconds ?? 300);
+  if (error || !data?.signedUrl) return null;
+  return data.signedUrl;
+}

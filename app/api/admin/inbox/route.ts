@@ -11,6 +11,8 @@ import {
 import { normalizeMetaChannel, type MetaChannel } from "@/lib/meta/types";
 import { logStructured } from "@/lib/logger";
 import { recordOperationalAlert } from "@/lib/operational-alerts";
+import { ConversationMode, OutboxStatus } from "@prisma/client";
+import { createOutboundOutbox, finishOutboundOutbox, transitionConversationMode } from "@/src/lib/inbox/workflow";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -165,6 +167,7 @@ export async function POST(request: NextRequest) {
   });
 
   // Bridge reply back to the originating channel
+  let outboxId: string | null = null;
   try {
     const threadData = await prisma.chatThread.findUnique({
       where: { id: threadId },
@@ -181,6 +184,18 @@ export async function POST(request: NextRequest) {
     });
     const buyer = threadData?.buyer;
     const channel = resolveChannel(threadData?.channel ?? null, buyer?.email);
+    try {
+      const outbox = await createOutboundOutbox({
+        threadId,
+        channel,
+        body: message,
+        idempotencyKey: `admin:${threadId}:${crypto.randomUUID()}`,
+        payload: { actorId: user.id },
+      });
+      outboxId = outbox.id;
+    } catch {
+      outboxId = null;
+    }
 
     if (channel === "whatsapp" && buyer?.phone) {
       const r = await sendWhatsAppText(buyer.phone, message);
@@ -206,7 +221,9 @@ export async function POST(request: NextRequest) {
       const r = await replyToInstagramComment(lastExternalComment.externalMessageId, message);
       if (!r.ok) throw new Error(`instagram_comment_send_failed:${r.error?.code ?? r.rawStatus ?? "unknown"}`);
     }
+    if (outboxId) await finishOutboundOutbox(outboxId, { status: OutboxStatus.SENT });
   } catch (bridgeErr) {
+    if (typeof outboxId === "string") await finishOutboundOutbox(outboxId, { status: OutboxStatus.FAILED, lastError: bridgeErr instanceof Error ? bridgeErr.message : "unknown" }).catch(() => null);
     logStructured("warn", "admin_inbox_channel_bridge_failed", {
       threadId,
       message: bridgeErr instanceof Error ? bridgeErr.message : "unknown",
@@ -247,9 +264,11 @@ export async function PATCH(request: NextRequest) {
   if (!thread) return NextResponse.json({ error: "Thread not found" }, { status: 404 });
 
   let updateData: Record<string, unknown> = { updatedAt: new Date() };
+  let workflowMode: ConversationMode | null = null;
 
   switch (action) {
     case "resolve":
+      workflowMode = ConversationMode.RESOLVED;
       updateData.status = "resolved";
       updateData.unread = false;
       break;
@@ -258,13 +277,16 @@ export async function PATCH(request: NextRequest) {
       updateData.unread = false;
       break;
     case "reopen":
+      workflowMode = ConversationMode.BOT_ACTIVE;
       updateData.status = "open";
       break;
     case "needs_human":
+      workflowMode = ConversationMode.HUMAN_PENDING;
       updateData.status = "needs_human";
       updateData.unread = true;
       break;
     case "assign":
+      workflowMode = ConversationMode.HUMAN_ACTIVE;
       updateData.sellerId = user.id;
       updateData.status = "open";
       break;
@@ -296,6 +318,20 @@ export async function PATCH(request: NextRequest) {
     }
     default:
       return NextResponse.json({ error: "Unknown action" }, { status: 400 });
+  }
+
+  if (workflowMode) {
+    try {
+      const updated = await transitionConversationMode({
+        threadId,
+        mode: workflowMode,
+        actorId: user.id,
+        reason: action,
+        summary: typeof body.note === "string" ? body.note.slice(0, 500) : undefined,
+      });
+      return NextResponse.json({ ok: true, thread: { id: updated.id, status: updated.status, unread: updated.unread, tags: updated.tags, notes: updated.notes } });
+    } catch {
+    }
   }
 
   const updated = await prisma.chatThread.update({

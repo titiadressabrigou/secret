@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getServerSessionUser, isAdminSession } from "@/lib/server-session";
 import { isPricingV2Enabled } from "@/lib/env";
 import { AdminPricingConsole } from "@/components/admin/admin-pricing-console";
+import { AdminPricingBatches } from "@/components/admin/admin-pricing-batches";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,7 @@ export default async function AdminPricingPage() {
         <p className="section-copy">Simule custo, piso e preço comercial em centavos. Nenhuma simulação publica ou altera um produto.</p>
       </div>
       <AdminPricingConsole enabled={isPricingV2Enabled()} />
+      <AdminPricingBatches enabled={isPricingV2Enabled()} />
     </section>
   );
 }

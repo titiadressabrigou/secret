@@ -17,6 +17,7 @@ import { sendMail } from "@/lib/mailer";
 import { orderConfirmationHtml } from "@/lib/email-templates";
 import { CATALOG_PRICING_VERSION, getSellablePrice } from "@/lib/catalog-pricing-policy";
 import { isPricingV2Enabled } from "@/lib/env";
+import { consumeStockReservationByKey, releaseStockReservationByKey, reserveStockInTransaction, StockReservationError } from "@/src/lib/inventory/reservations";
 
 const orderSchema = z.object({
   productId: z.string().min(1),
@@ -323,7 +324,7 @@ export async function POST(request: Request) {
     try {
       const productRecord = await prisma.product.findUnique({
         where: { id: product.id },
-        select: { id: true, sellerId: true, title: true, sku: true, stock: true },
+        select: { id: true, sellerId: true, title: true, sku: true, stock: true, inventory: { select: { id: true } } },
       });
 
       if (productRecord?.stock && productRecord.stock > 0 && productRecord.stock < parsed.data.quantity) {
@@ -418,13 +419,22 @@ export async function POST(request: Request) {
         });
 
         if (productRecord?.stock && productRecord.stock > 0) {
-          await tx.product.update({
-            where: { id: productRecord.id },
-            data: {
-              stock: {
-                decrement: parsed.data.quantity,
+          if (!productRecord.inventory) {
+            await tx.inventory.create({
+              data: {
+                productId: productRecord.id,
+                quantity: productRecord.stock,
+                policy: "DENY",
               },
-            },
+            });
+          }
+          await reserveStockInTransaction(tx, {
+            productId: productRecord.id,
+            orderId: createdOrder.id,
+            quantity: parsed.data.quantity,
+            idempotencyKey: `order:${orderCode}`,
+            ttlMinutes: 30,
+            metadata: { orderNumber: orderCode, paymentMethod: parsed.data.paymentMethod },
           });
         }
 
@@ -445,6 +455,7 @@ export async function POST(request: Request) {
         });
 
         if (!paymentResult.ok) {
+          await releaseStockReservationByKey(`order:${orderCode}`, "Pagamento recusado antes da confirmação.");
           return NextResponse.json(
             {
               ok: false,
@@ -453,6 +464,10 @@ export async function POST(request: Request) {
             },
             { status: 400 }
           );
+        }
+
+        if (String(paymentResult.status || "").toLowerCase() === "approved") {
+          await consumeStockReservationByKey(`order:${orderCode}`);
         }
 
         sendMail({
@@ -532,6 +547,12 @@ export async function POST(request: Request) {
         customerName: parsed.data.customerName,
       });
     } catch (error) {
+      if (error instanceof StockReservationError) {
+        return NextResponse.json(
+          { ok: false, code: error.code, message: error.message },
+          { status: 409 },
+        );
+      }
       logStructured("error", "order_create_prisma_failed", {
         orderCode,
         productId: product.id,

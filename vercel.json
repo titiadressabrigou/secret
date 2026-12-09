@@ -72,6 +72,18 @@
     {
       "path": "/api/cron/stock-alerts",
       "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/cron/stock-reservations",
+      "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/cron/message-outbox",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/production-enqueue",
+      "schedule": "*/10 * * * *"
     }
   ]
 }

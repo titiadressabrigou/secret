@@ -71,6 +71,20 @@ export async function PUT(req: NextRequest, context: RouteContext) {
         },
       });
       await tx.product.update({ where: { id }, data: { stock: quantity, updatedAt: new Date() } });
+      if (delta !== 0) {
+        await tx.stockMovement.create({
+          data: {
+            productId: id,
+            type: "ADJUSTMENT",
+            quantity: delta,
+            referenceType: "Inventory",
+            referenceId: id,
+            reason: "Ajuste manual de estoque confirmado no painel administrativo.",
+            createdBy: user.id,
+            metadata: { previousQuantity: currentInventory?.quantity ?? 0, nextQuantity: quantity },
+          },
+        });
+      }
       return nextInventory;
     });
 

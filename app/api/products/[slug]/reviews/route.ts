@@ -15,6 +15,7 @@ const postSchema = z.object({
   rating: z.number().int().min(1).max(5),
   title: z.string().max(120).optional().transform((value) => (value ? sanitizePlainText(value, 120) : undefined)),
   body: z.string().max(2000).optional().transform((value) => (value ? sanitizeMultilineText(value, 2000) : undefined)),
+  mediaAssetIds: z.array(z.string().trim().min(10).max(120)).max(4).default([]),
 });
 
 type Params = { params: Promise<{ slug: string }> };
@@ -40,7 +41,7 @@ async function hasVerifiedPurchase(productId: string, productSku: string, buyerI
   return Boolean(order);
 }
 
-export async function GET(_req: Request, { params }: Params) {
+export async function GET(req: Request, { params }: Params) {
   const { slug } = await params;
   const product = await findCatalogProductBySlug(slug);
   if (!product) {
@@ -54,9 +55,10 @@ export async function GET(_req: Request, { params }: Params) {
   }
 
   try {
+    const sort = new URL(req.url).searchParams.get("sort") === "best" ? "best" : "recent";
     const reviews = await prisma.catalogReview.findMany({
       where: { catalogSku: product.sku, approved: true },
-      orderBy: { createdAt: "desc" },
+      orderBy: sort === "best" ? [{ rating: "desc" }, { createdAt: "desc" }] : { createdAt: "desc" },
       take: 50,
       select: {
         id: true,
@@ -64,6 +66,8 @@ export async function GET(_req: Request, { params }: Params) {
         rating: true,
         title: true,
         body: true,
+        photos: true,
+        videos: true,
         verifiedPurchase: true,
         createdAt: true,
       },
@@ -75,7 +79,11 @@ export async function GET(_req: Request, { params }: Params) {
     return applyNoStoreHeaders(
       NextResponse.json({
         ok: true,
-        reviews,
+        reviews: reviews.map((review) => ({
+          ...review,
+          photos: review.photos.map((id) => `/api/review-media/${encodeURIComponent(id)}`),
+          videos: review.videos.map((id) => `/api/review-media/${encodeURIComponent(id)}`),
+        })),
         total,
         avgRating: avgRating !== null ? Math.round(avgRating * 10) / 10 : null,
       })
@@ -123,6 +131,15 @@ export async function POST(req: Request, { params }: Params) {
   try {
     const user = await getServerSessionUser();
     const verifiedPurchase = await hasVerifiedPurchase(product.id, product.sku, user?.id);
+    if (parsed.data.mediaAssetIds.length > 0 && !user) {
+      return applyNoStoreHeaders(NextResponse.json({ ok: false, error: "Entre na sua conta para anexar fotos ou vídeos." }, { status: 401 }));
+    }
+    const mediaAssets = parsed.data.mediaAssetIds.length > 0 && user
+      ? await prisma.fileAsset.findMany({ where: { id: { in: parsed.data.mediaAssetIds }, ownerUserId: user.id, purpose: "review-media" }, select: { id: true, mimeType: true } })
+      : [];
+    if (mediaAssets.length !== parsed.data.mediaAssetIds.length) {
+      return applyNoStoreHeaders(NextResponse.json({ ok: false, error: "Uma ou mais mídias não pertencem à sua conta ou não são válidas." }, { status: 400 }));
+    }
     const review = await prisma.catalogReview.create({
       data: {
         catalogSku: product.sku,
@@ -131,6 +148,8 @@ export async function POST(req: Request, { params }: Params) {
         rating: parsed.data.rating,
         title: parsed.data.title,
         body: parsed.data.body,
+        photos: mediaAssets.filter((asset) => asset.mimeType.startsWith("image/")).map((asset) => asset.id),
+        videos: mediaAssets.filter((asset) => asset.mimeType.startsWith("video/")).map((asset) => asset.id),
         verifiedPurchase,
         approved: false,
       },

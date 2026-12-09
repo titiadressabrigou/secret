@@ -263,9 +263,28 @@ function normalizeDatabaseSearchValue(value: string) {
 }
 
 async function getDatabaseCatalogSearchSnapshot(query: CatalogQuery): Promise<Product[]> {
+  let indexedProductIds: string[] | null = null;
+  const normalizedQuery = query.q?.trim() ? normalizeDatabaseSearchValue(query.q) : "";
+  if (normalizedQuery) {
+    const indexedCount = await prisma.productSearchIndex.count();
+    if (indexedCount > 0) {
+      const indexedMatches = await prisma.productSearchIndex.findMany({
+        where: {
+          OR: [
+            { normalizedText: { contains: normalizedQuery } },
+            { synonyms: { has: normalizedQuery } },
+          ],
+        },
+        select: { productId: true },
+        take: 2_000,
+      });
+      indexedProductIds = indexedMatches.map((item) => item.productId);
+      if (indexedProductIds.length === 0) return [];
+    }
+  }
   const where: Prisma.ProductWhereInput = {
     visibility: ProductVisibility.PUBLIC,
-    ...(query.q?.trim() ? { searchText: { contains: normalizeDatabaseSearchValue(query.q), mode: "insensitive" } } : {}),
+    ...(indexedProductIds ? { id: { in: indexedProductIds } } : normalizedQuery ? { searchText: { contains: normalizedQuery, mode: "insensitive" } } : {}),
     ...(query.category && query.category !== "Todas" ? { category: { name: query.category } } : {}),
     ...(query.collection && query.collection !== "Todas" ? { collections: { some: { collection: { name: query.collection } } } } : {}),
     ...(query.material && query.material !== "Todos" ? { material: query.material } : {}),

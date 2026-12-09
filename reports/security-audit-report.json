@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T02:08:44.850Z",
+  "generatedAt": "2026-12-09T07:42:09.184Z",
   "ok": true,
   "headers": [
     {
@@ -120,6 +120,11 @@
       "mutates": false
     },
     {
+      "file": "app/api/admin/catalog/search-index/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
       "file": "app/api/admin/catalog/[id]/route.ts",
       "protected": true,
       "mutates": true
@@ -150,6 +155,11 @@
       "mutates": true
     },
     {
+      "file": "app/api/admin/integrations/whatsapp/coexistence/route.ts",
+      "protected": true,
+      "mutates": false
+    },
+    {
       "file": "app/api/admin/inventory/[id]/route.ts",
       "protected": true,
       "mutates": true
@@ -171,6 +181,16 @@
     },
     {
       "file": "app/api/admin/jobs/[id]/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
+      "file": "app/api/admin/knowledge/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
+      "file": "app/api/admin/knowledge/[id]/route.ts",
       "protected": true,
       "mutates": true
     },
@@ -245,7 +265,27 @@
       "mutates": true
     },
     {
+      "file": "app/api/admin/pricing/batches/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
+      "file": "app/api/admin/pricing/batches/[id]/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
       "file": "app/api/admin/pricing/preview/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
+      "file": "app/api/admin/production/jobs/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
+      "file": "app/api/admin/production/jobs/[id]/route.ts",
       "protected": true,
       "mutates": true
     },
@@ -285,7 +325,17 @@
       "mutates": true
     },
     {
+      "file": "app/api/admin/projects/[id]/convert/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
       "file": "app/api/admin/projects/[id]/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
+      "file": "app/api/admin/reviews/route.ts",
       "protected": true,
       "mutates": true
     },
@@ -391,6 +441,19 @@
       "hasRateLimit": false
     },
     {
+      "file": "app/api/admin/catalog/search-index/route.ts",
+      "sensitive": true,
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "readsBody": false,
+      "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": false
+    },
+    {
       "file": "app/api/admin/catalog/[id]/route.ts",
       "sensitive": true,
       "methods": [
@@ -466,6 +529,18 @@
       "hasRateLimit": false
     },
     {
+      "file": "app/api/admin/integrations/whatsapp/coexistence/route.ts",
+      "sensitive": true,
+      "methods": [
+        "GET"
+      ],
+      "readsBody": false,
+      "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": false
+    },
+    {
       "file": "app/api/admin/inventory/[id]/route.ts",
       "sensitive": true,
       "methods": [
@@ -520,6 +595,31 @@
       "methods": [
         "GET",
         "POST"
+      ],
+      "readsBody": true,
+      "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": false
+    },
+    {
+      "file": "app/api/admin/knowledge/route.ts",
+      "sensitive": true,
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "readsBody": true,
+      "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": false
+    },
+    {
+      "file": "app/api/admin/knowledge/[id]/route.ts",
+      "sensitive": true,
+      "methods": [
+        "PATCH"
       ],
       "readsBody": true,
       "readsQuery": false,
@@ -698,6 +798,31 @@
       "hasRateLimit": false
     },
     {
+      "file": "app/api/admin/pricing/batches/route.ts",
+      "sensitive": true,
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "readsBody": true,
+      "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": false
+    },
+    {
+      "file": "app/api/admin/pricing/batches/[id]/route.ts",
+      "sensitive": true,
+      "methods": [
+        "POST"
+      ],
+      "readsBody": true,
+      "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": false
+    },
+    {
       "file": "app/api/admin/pricing/preview/route.ts",
       "sensitive": true,
       "methods": [
@@ -709,6 +834,31 @@
       "protectedAdmin": true,
       "hasValidation": true,
       "hasRateLimit": true
+    },
+    {
+      "file": "app/api/admin/production/jobs/route.ts",
+      "sensitive": true,
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "readsBody": true,
+      "readsQuery": true,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": false
+    },
+    {
+      "file": "app/api/admin/production/jobs/[id]/route.ts",
+      "sensitive": true,
+      "methods": [
+        "PATCH"
+      ],
+      "readsBody": true,
+      "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": false
     },
     {
       "file": "app/api/admin/products/route.ts",
@@ -798,6 +948,18 @@
       "hasRateLimit": false
     },
     {
+      "file": "app/api/admin/projects/[id]/convert/route.ts",
+      "sensitive": true,
+      "methods": [
+        "POST"
+      ],
+      "readsBody": true,
+      "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": false
+    },
+    {
       "file": "app/api/admin/projects/[id]/route.ts",
       "sensitive": true,
       "methods": [
@@ -806,6 +968,19 @@
       ],
       "readsBody": true,
       "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": false
+    },
+    {
+      "file": "app/api/admin/reviews/route.ts",
+      "sensitive": true,
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "readsBody": true,
+      "readsQuery": true,
       "protectedAdmin": true,
       "hasValidation": true,
       "hasRateLimit": false

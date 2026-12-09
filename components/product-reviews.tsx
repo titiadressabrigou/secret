@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { Star } from "lucide-react";
 import { trackReviewRequest, trackReviewSubmitted } from "@/lib/analytics";
 
@@ -10,6 +11,8 @@ type Review = {
   rating: number;
   title?: string | null;
   body?: string | null;
+  photos?: string[];
+  videos?: string[];
   verifiedPurchase: boolean;
   createdAt: string;
 };
@@ -57,11 +60,13 @@ export function ProductReviews({ productSlug, productSku }: { productSlug: strin
   const [reviews, setReviews] = useState<Review[]>([]);
   const [total, setTotal] = useState(0);
   const [avgRating, setAvgRating] = useState<number | null>(null);
+  const [reviewSort, setReviewSort] = useState<"recent" | "best">("recent");
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+  const [mediaFiles, setMediaFiles] = useState<File[]>([]);
 
   const [form, setForm] = useState({
     authorName: "",
@@ -72,7 +77,7 @@ export function ProductReviews({ productSlug, productSku }: { productSlug: strin
   });
 
   useEffect(() => {
-    fetch(`/api/products/${productSlug}/reviews?limit=10`)
+    fetch(`/api/products/${productSlug}/reviews?limit=10&sort=${reviewSort}`)
       .then((r) => r.json())
       .then((data) => {
         if (data.ok) {
@@ -83,7 +88,7 @@ export function ProductReviews({ productSlug, productSku }: { productSlug: strin
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [productSlug]);
+  }, [productSlug, reviewSort]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -94,15 +99,26 @@ export function ProductReviews({ productSlug, productSku }: { productSlug: strin
     setError("");
     setSubmitting(true);
     try {
+      const mediaAssetIds: string[] = [];
+      for (const file of mediaFiles) {
+        const body = new FormData();
+        body.set("file", file);
+        body.set("purpose", "review-media");
+        const upload = await fetch("/api/files/upload", { method: "POST", body });
+        const uploaded = await upload.json().catch(() => null) as { asset?: { id?: string }; error?: string } | null;
+        if (!upload.ok || !uploaded?.asset?.id) throw new Error(uploaded?.error || "Não foi possível anexar a mídia.");
+        mediaAssetIds.push(uploaded.asset.id);
+      }
       const res = await fetch(`/api/products/${productSlug}/reviews`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, mediaAssetIds }),
       });
       const data = await res.json();
       if (data.ok) {
         setSubmitted(true);
         setShowForm(false);
+        setMediaFiles([]);
         trackReviewSubmitted(productSlug, productSku);
       } else {
         setError(data.error || "Erro ao enviar avaliação.");
@@ -145,6 +161,12 @@ export function ProductReviews({ productSlug, productSku }: { productSlug: strin
         >
           {showForm ? "Cancelar" : "Escrever avaliação"}
         </button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2" aria-label="Ordenar avaliações">
+        <span className="text-xs uppercase tracking-[0.14em] text-white/45">Ordenar:</span>
+        <button type="button" aria-pressed={reviewSort === "recent"} onClick={() => setReviewSort("recent")} className={`rounded-full border px-3 py-2 text-xs font-semibold ${reviewSort === "recent" ? "border-cyan-200/35 bg-cyan-200/10 text-cyan-100" : "border-white/10 bg-white/5 text-white/60"}`}>Mais recentes</button>
+        <button type="button" aria-pressed={reviewSort === "best"} onClick={() => setReviewSort("best")} className={`rounded-full border px-3 py-2 text-xs font-semibold ${reviewSort === "best" ? "border-cyan-200/35 bg-cyan-200/10 text-cyan-100" : "border-white/10 bg-white/5 text-white/60"}`}>Melhores avaliações</button>
       </div>
 
       {submitted && (
@@ -198,6 +220,11 @@ export function ProductReviews({ productSlug, productSku }: { productSlug: strin
               placeholder="Conte sua experiência com o produto..."
             />
           </div>
+          <div>
+            <label className="mb-2 block text-sm text-white/70">Fotos ou vídeos reais (até 4, opcional)</label>
+            <input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" multiple onChange={(event) => setMediaFiles(Array.from(event.target.files || []).slice(0, 4))} className="block w-full text-sm text-white/70" />
+            <p className="mt-2 text-xs leading-5 text-white/45">Mídias ficam privadas até a aprovação. O envio exige uma conta autenticada.</p>
+          </div>
           {error && <p className="text-sm text-rose-300">{error}</p>}
           <button type="submit" disabled={submitting} className="btn-primary">
             {submitting ? "Enviando..." : "Enviar avaliação"}
@@ -229,6 +256,7 @@ export function ProductReviews({ productSlug, productSku }: { productSlug: strin
               </div>
               {review.title && <p className="mt-3 font-semibold text-white">{review.title}</p>}
               {review.body && <p className="mt-2 text-sm leading-7 text-white/70">{review.body}</p>}
+              {(review.photos?.length || review.videos?.length) ? <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">{review.photos?.map((photo) => <Image key={photo} src={photo} alt={`Foto da avaliação de ${review.authorName}`} width={320} height={320} unoptimized className="aspect-square rounded-xl object-cover" />)}{review.videos?.map((video) => <video key={video} src={video} controls preload="metadata" className="aspect-square rounded-xl object-cover" aria-label={`Vídeo da avaliação de ${review.authorName}`} />)}</div> : null}
             </div>
           ))}
         </div>

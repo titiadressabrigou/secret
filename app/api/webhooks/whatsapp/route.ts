@@ -15,6 +15,9 @@ import { whatsappNumber } from "@/lib/constants";
 import { getStaffNotifyEmail } from "@/lib/server-config";
 import { prisma } from "@/lib/prisma";
 import { logStructured } from "@/lib/logger";
+import { createHash } from "node:crypto";
+import { Prisma } from "@prisma/client";
+import { transitionConversationMode } from "@/src/lib/inbox/workflow";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -242,6 +245,19 @@ async function handleInboundMessage(message: WaMessage) {
 
   await markWaMessageRead(message.id).catch(() => {});
 
+  if (thread.status === "needs_human" || Boolean(thread.sellerId)) {
+    await recordOperationalAlert({
+      type: "handoff_requested",
+      title: "Nova mensagem aguardando atendimento humano",
+      body: "O bot permaneceu pausado porque a conversa está atribuída à equipe.",
+      channel: "whatsapp",
+      threadId: thread.id,
+      severity: "warning",
+      dedupeKey: `whatsapp_human_message:${thread.id}:${message.id}`,
+    });
+    return;
+  }
+
   const session = await getSession(from, thread.id);
 
   if (/^(oi|ol[aá]|menu|in[ií]cio|começar)$/i.test(text)) {
@@ -252,10 +268,8 @@ async function handleInboundMessage(message: WaMessage) {
   if (wantsHuman(text)) {
     session.wantsHuman = true;
     saveSession(from, session);
-    await prisma.chatThread.update({
-      where: { id: thread.id },
-      data: { status: "needs_human", unread: true, channel: "whatsapp" },
-    });
+    await prisma.chatThread.update({ where: { id: thread.id }, data: { status: "needs_human", unread: true, channel: "whatsapp" } });
+    await transitionConversationMode({ threadId: thread.id, mode: "HUMAN_PENDING", reason: "cliente solicitou atendimento humano" }).catch(() => null);
     await recordOperationalAlert({
       type: "handoff_requested",
       title: "Cliente pediu humano no WhatsApp",
@@ -341,6 +355,21 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
+  const externalEventId = createHash("sha256").update(rawBody).digest("hex");
+  let webhookEventId: string | null = null;
+  try {
+    const existing = await prisma.webhookEvent.findUnique({ where: { provider_externalEventId: { provider: "whatsapp", externalEventId } } });
+    if (existing?.status === "PROCESSED") return NextResponse.json({ ok: true, duplicate: true });
+    const event = await prisma.webhookEvent.upsert({
+      where: { provider_externalEventId: { provider: "whatsapp", externalEventId } },
+      update: { signatureValid: true, payload: payload as unknown as Prisma.InputJsonValue, status: "PROCESSING", attempts: { increment: 1 } },
+      create: { provider: "whatsapp", externalEventId, signatureValid: true, payload: payload as unknown as Prisma.InputJsonValue, status: "PROCESSING", attempts: 1 },
+    });
+    webhookEventId = event.id;
+  } catch {
+    webhookEventId = null;
+  }
+
   const jobs: Array<Promise<void>> = [];
   for (const entry of payload.entry ?? []) {
     for (const change of entry.changes ?? []) {
@@ -371,5 +400,6 @@ export async function POST(request: NextRequest) {
   }
 
   if (jobs.length) await Promise.allSettled(jobs);
+  if (webhookEventId) await prisma.webhookEvent.update({ where: { id: webhookEventId }, data: { status: "PROCESSED", processedAt: new Date() } }).catch(() => null);
   return NextResponse.json({ ok: true });
 }

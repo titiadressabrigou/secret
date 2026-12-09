@@ -161,3 +161,48 @@ Data da execução: 2026-12-09 (UTC; sessão iniciada em 2026-12-08 America/Sao_
 - `DATABASE_URL`, Mercado Pago, SMTP, Meta/WhatsApp e chave de IA não estão disponíveis para uma prova real nesta sessão; as flags continuam desligadas quando exigido.
 - Lighthouse, analytics runtime, Docker e restore remoto ainda não constituem evidência desta rodada.
 - A entrega não será chamada de “100% concluída” até esses gates externos passarem; o código local permanece reversível e pronto para a próxima aprovação.
+
+## Atualização da implementação Smart Commerce — 2026-12-09
+
+Esta seção substitui qualquer leitura de sucesso implícito das seções históricas acima. O trabalho abaixo está no working tree local desta execução; produção, Supabase remoto e Meta continuam sem alteração.
+
+### Entregas implementadas
+
+- Pricing Engine PRO: lotes persistentes com `DRAFT/PENDING_APPROVAL/APPROVED/PUBLISHED/REJECTED`, concorrência otimista, auditoria e publicação somente após aprovação; preço de cartão usa `calculateCardPrice` em todos os novos caminhos.
+- Estoque: reserva atômica antes do pagamento, liberação em falha, consumo após aprovação, expiração por cron e movimentos de reserva/liberação/consumo/ajuste; o checkout deixou de consumir estoque antes da confirmação.
+- Produção: fila `QUEUED -> PRINTING -> QUALITY_ASSURANCE -> PACKED -> SHIPPED`, eventos de transição, jobs idempotentes por item pago e painel administrativo responsivo.
+- Project Studio: rascunhos, importação CSV existente, conversão controlada para produto rascunho, validação de licença/mídia/custo/fabricação e portfólio público apenas para projetos publicados e verificados.
+- Busca: índice persistente `ProductSearchIndex`, sinônimos pt-BR, limpeza de itens arquivados, consulta do índice quando disponível e fallback explícito para o catálogo legado.
+- MDH-01: ferramentas allowlist para busca, produto, preço público, prazo, política e handoff; artigos publicados na base administrativa; `AiRun` registra execução sem armazenar a mensagem bruta.
+- Inbox/WhatsApp: handoff persistente, assignments, outbox e cron de envio; webhook com deduplicação por payload, pausa do bot em atendimento humano e endpoint administrativo de pré-verificação de Coexistence sem migrar o número.
+- Prova social: ordenação por recentes/melhores, upload validado de fotos/vídeos, vínculo ao usuário, storage privado, moderação administrativa e exposição assinada somente após aprovação.
+- Entitlements digitais: tokens opacos com hash, limite/expiração de download e URL privada assinada; nenhum arquivo original ficou público.
+- Governança: telas administrativas para lotes de preço, Project Studio, produção, base do MDH-01 e moderação de avaliações; APIs rejeitam banco indisponível em vez de inventar dados.
+
+### Evidência desta execução
+
+- `npm run prisma:validate`: passou.
+- `npm run prisma:generate`: passou.
+- `npm run typecheck`: passou.
+- `npm run lint:check`: passou; o warning de `<img>` da prova social foi removido na revisão seguinte.
+- `npm run build`: passou; as novas rotas foram coletadas pelo Next.js.
+- `npm test -- --reporter=line`: `94 passed`, `7 skipped`, processo encerrado com código `0`.
+- `npx playwright test tests/priceops-pro.spec.ts tests/checkout.spec.ts --reporter=line`: `10 passed`.
+- `npm run test:images`: passou, 538 produtos públicos verificados.
+- `npm run validate:assets:fs`: passou, 248 assets verificados.
+- `npm run marketplace:phase0`: passou e regenerou `RELATORIO-EXECUCAO-MARKETPLACE.md`.
+- `npm run security:audit`: passou sem achados críticos.
+- `npm run security:scan-secrets`: 0 achados atuais/introduzidos; 64 históricos herdados permanecem documentados.
+- `git diff --check`: passou.
+
+### O que ainda impede chamar de 100%
+
+- As migrations `prisma/migrations/003_mdh3d_smart_commerce/migration.sql` e `supabase/migrations/20261209100000_smart_commerce_core.sql` estão preparadas, mas não foram aplicadas remotamente porque o projeto Supabase de produção não foi identificado/confirmado.
+- Não existe prova nesta execução de restore remoto, RLS com usuários reais, gateway Mercado Pago, SMTP, Meta Coexistence, IA externa, Lighthouse/axe em produção, Docker, analytics runtime ou smoke do novo SHA no domínio público.
+- A política de commits verificados da Vercel continua sendo bloqueio externo conhecido; o SHA público anterior não deve ser descrito como esta versão.
+- O audit de dependências continua com vulnerabilidades transitivas já documentadas; não foi aplicado upgrade forçado.
+
+### Rollback
+
+- Reverter o commit desta rodada retorna o app à árvore anterior sem tocar no banco remoto.
+- Se as migrations forem aprovadas futuramente, aplicar somente em homologação, verificar contagens/RLS/restore e promover em ordem; rollback de aplicação não desfaz schema automaticamente.

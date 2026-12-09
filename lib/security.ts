@@ -30,8 +30,10 @@ export function getClientIp(headers: Headers) {
 }
 
 const IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp"]);
+const VIDEO_EXTENSIONS = new Set(["mp4", "webm"]);
 const MODEL_EXTENSIONS = new Set(["stl", "obj", "3mf", "step", "stp", "iges", "igs"]);
 const IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const VIDEO_MIME_TYPES = new Set(["video/mp4", "video/webm"]);
 const MODEL_MIME_TYPES = new Set([
   "model/stl",
   "model/obj",
@@ -96,6 +98,12 @@ function isAllowedModelSignature(extension: string, header: Uint8Array, fileSize
   if (extension === "obj") return text.startsWith("#") || text.startsWith("o ") || text.startsWith("v ") || text.startsWith("mtllib");
   if (extension === "step" || extension === "stp") return text.includes("iso-10303") || text.includes("header");
   if (extension === "iges" || extension === "igs") return text.includes("s") || text.includes("iges");
+  return false;
+}
+
+function isAllowedVideoSignature(extension: string, header: Uint8Array) {
+  if (extension === "webm") return startsWith(header, [0x1a, 0x45, 0xdf, 0xa3]);
+  if (extension === "mp4") return includesAscii(header, "ftyp", 4);
   return false;
 }
 
@@ -204,13 +212,13 @@ async function validate3mfArchive(file: File) {
 
 export async function validateUploadFile(
   file: File,
-  profile: "image" | "model",
+  profile: "image" | "model" | "video",
   options: { maxBytes: number }
 ) {
   const safeName = sanitizeUploadFileName(file.name);
   const extension = getExtension(safeName);
-  const allowedExtensions = profile === "image" ? IMAGE_EXTENSIONS : MODEL_EXTENSIONS;
-  const allowedMimeTypes = profile === "image" ? IMAGE_MIME_TYPES : MODEL_MIME_TYPES;
+  const allowedExtensions = profile === "image" ? IMAGE_EXTENSIONS : profile === "video" ? VIDEO_EXTENSIONS : MODEL_EXTENSIONS;
+  const allowedMimeTypes = profile === "image" ? IMAGE_MIME_TYPES : profile === "video" ? VIDEO_MIME_TYPES : MODEL_MIME_TYPES;
 
   if (!allowedExtensions.has(extension)) {
     return { ok: false as const, safeName, reason: "extension", message: "Tipo de arquivo não suportado." };
@@ -228,7 +236,9 @@ export async function validateUploadFile(
   const signatureOk =
     profile === "image"
       ? isAllowedImageSignature(extension, header)
-      : isAllowedModelSignature(extension, header, file.size);
+      : profile === "video"
+        ? isAllowedVideoSignature(extension, header)
+        : isAllowedModelSignature(extension, header, file.size);
 
   if (!signatureOk) {
     return { ok: false as const, safeName, reason: "signature", message: "A assinatura do arquivo não parece corresponder ao tipo enviado." };
