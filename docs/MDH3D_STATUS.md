@@ -119,7 +119,7 @@ Data da execução: 2026-12-09 (UTC; sessão iniciada em 2026-12-08 America/Sao_
 - Backup usado somente para comparação: `M:\loja\mdh3d-fase0-artifacts\mdh3d-tree-afb9ed8.zip`; nenhum reset, limpeza, sobrescrita destrutiva ou migração remota foi executado.
 - Estado antes desta rodada: `bc6f420f3e2553e4387f7bf7934f4ff757462242` em `main`, idêntico ao `origin/main` e ao deployment Vercel `dpl_GS7Qu38kdYPk1zqj2WtPyFA9xFLN` (`READY`). O `/api/release` público respondeu o mesmo SHA; por isso os testes anteriores não mostravam mudança.
 - GitHub conferido pelo conector: `titiadressabrigou/secret`, acesso de push disponível, comparação `bc6f420..main` idêntica antes das alterações desta rodada.
-- Vercel conferida pelo conector: projeto `mdh-3d-store`, Node `24.x`, domínios `www.mdh3d.com.br`, `mdh3d.com.br` e `mdh-3d-store.vercel.app`; nenhum deploy novo foi alegado nesta etapa.
+- Vercel conferida pelo conector: projeto `mdh-3d-store`, Node `24.x`, domínios `www.mdh3d.com.br`, `mdh3d.com.br` e `mdh-3d-store.vercel.app`. Após o push, o deployment `dpl_2VuuAFJKRFGWJLzutpXpbtmYjFcW` recebeu o SHA `c96a5d919934fc0ad6fd1235518b98a6e18b7fe2`, mas ficou `BLOCKED` antes do build pelo requisito de `verified commits`; a produção permaneceu no deployment `READY` anterior.
 - Supabase conferido somente em leitura: `jimhpbvmvhgkfrtprvfs` está saudável e expõe 10 tabelas públicas com RLS habilitado e zero registros; `vpuynsrtytsveagsuebh` está saudável, mas a leitura de tabelas falhou por autenticação PostgreSQL. O projeto de produção continua não identificado; nenhuma migration remota foi aplicada.
 
 ### Correções implementadas nesta rodada
@@ -128,7 +128,7 @@ Data da execução: 2026-12-09 (UTC; sessão iniciada em 2026-12-08 America/Sao_
 2. Copy de confiança: catálogo passou a exibir “Compra segura via checkout externo”, “Feito sob encomenda”, políticas e atendimento humano sem selos fictícios; “Garantia 30 dias” foi removida e substituída por “CDC: 7 dias elegíveis”.
 3. Pricing: `validate-commercial-pricing` foi alinhado ao `calculatePrice`/`priceFloorCents`/`recommendedPriceCents` do Pricing Engine PRO; a auditoria da vitrine consulta o mesmo piso central e não usa mais “custo + 30%” como regra falsa.
 4. Licenças e PI: títulos externos deixaram de entrar no copy público dos 500 itens A1; proveniência `review-required` não é serializada para o cliente. O item continua preservado para revisão administrativa e continua sem checkout direto até licença comercial verificada.
-5. Evidência local: `npm run typecheck`, `npm run pricing:validate-commercial` e `npm run marketplace:audit-phases` passaram; o relatório de fases marcou 87,88%. O audit atual registra zero achados de PI, SEO canônico 100% e catálogo sem Picsum.
+5. Evidência local: `npm run typecheck`, `npm run pricing:validate-commercial` e `npm run marketplace:audit-phases` passaram; o relatório de fases atual marcou 84,88%. O audit atual registra zero achados de PI, SEO canônico 100% e catálogo sem Picsum.
 6. Pricing vertical slice: `PRICING_V2=true` passa pelo mesmo `getSellablePrice` em orçamento, pedido direto e preferência Mercado Pago; com a flag ausente/falsa, o preço publicado anterior é preservado. Nenhum preço ativo foi alterado nesta rodada.
 
 ### Três modos de diagnóstico solicitados
@@ -136,7 +136,7 @@ Data da execução: 2026-12-09 (UTC; sessão iniciada em 2026-12-08 America/Sao_
 | Pergunta | Resposta comprovada | Próxima ação |
 |---|---|---|
 | Não abriu por quê? | Antes do código atual, os gates/ambiente externo não tinham prova de banco, Lighthouse e credenciais; não havia evidência de falha específica do browser nesta rodada. | Rodar smoke Playwright e Lighthouse em servidor de produção local e guardar logs.
-| Abriu mas não ficou por quê? | A versão publicada era exatamente `bc6f420` local/GitHub/Vercel; alterações não commitadas não chegaram ao domínio. | Commitar, fazer push, esperar deployment `READY` e conferir `/api/release` pelo novo SHA.
+| Abriu mas não ficou por quê? | O push chegou ao GitHub, mas o deployment de `c96a5d9` foi bloqueado antes do build por `verified commits`; por isso o domínio ainda responde `bc6f420`. | Verificar a política de commits verificados no projeto Vercel ou publicar com uma credencial Vercel autenticada; depois exigir `READY` e conferir `/api/release` pelo novo SHA.
 | Como melhorar ainda? | Faltam homologação Supabase correta, preços abaixo do piso PRO, Meta/Mercado Pago/SMTP reais, analytics runtime, performance lab, restore e fila de produção. | Executar o backlog P0/P1 abaixo sem ativar integrações externas por suposição.
 
 ### Backlog rastreável e dependências
