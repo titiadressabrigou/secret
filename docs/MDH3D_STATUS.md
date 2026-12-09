@@ -181,6 +181,7 @@ Esta seção substitui qualquer leitura de sucesso implícito das seções hist�
 
 ### Evidência desta execução
 
+- Commit local da implementação: `41b0023` (`feat: implement smart commerce foundation`); o relatório de Fase 0 foi regenerado após esse commit.
 - `npm run prisma:validate`: passou.
 - `npm run prisma:generate`: passou.
 - `npm run typecheck`: passou.
