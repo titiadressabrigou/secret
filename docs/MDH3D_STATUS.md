@@ -188,6 +188,7 @@ Esta seção substitui qualquer leitura de sucesso implícito das seções hist�
 - `npm run lint:check`: passou; o warning de `<img>` da prova social foi removido na revisão seguinte.
 - `npm run build`: passou; as novas rotas foram coletadas pelo Next.js.
 - `npm test -- --reporter=line`: `94 passed`, `7 skipped`, processo encerrado com código `0`.
+- Smoke standalone: `/api/release` respondeu HTTP `200` e derivou o SHA/branch do Git local; a validação de startup permanece bloqueada apenas por credenciais de banco, autenticação, pagamentos e e-mail ausentes neste ambiente.
 - `npx playwright test tests/priceops-pro.spec.ts tests/checkout.spec.ts --reporter=line`: `10 passed`.
 - `npm run test:images`: passou, 538 produtos públicos verificados.
 - `npm run validate:assets:fs`: passou, 248 assets verificados.
