@@ -4,13 +4,13 @@ Atualizado em 2026-12-12. Este é o registro autoritativo desta execução; dist
 
 ## Release e ambientes
 
-- Repositório: `https://github.com/titiadressabrigou/secret`; branch `codex/mdh3d-44-continuity`; commit final de código `a6d51ac9b450dd13fd0cfcd86f0896c1d7575dc0` (`fix: keep cookie consent visible without blocking storefront`).
+- Repositório: `https://github.com/titiadressabrigou/secret`; branch `codex/mdh3d-44-continuity`; commit do código da candidata `a6d51ac9b450dd13fd0cfcd86f0896c1d7575dc0` (`fix: keep cookie consent visible without blocking storefront`). O head atual `43442b66ad01720eaacafa06d824d6c855090af4` contém apenas atualização documental adicional.
 - PR draft #21: `https://github.com/titiadressabrigou/secret/pull/21`; não mesclado, aguardando aprovação visual.
-- Vercel Preview: `dpl_Hb1wogFPVcLbsxu677LndUfn1y7D`, `READY`, SHA `a6d51ac9b450dd13fd0cfcd86f0896c1d7575dc0`; URL `https://mdh-3d-store-59dbzutl4-markmathias.vercel.app`. Smoke remoto em `/`, `/catalogo`, `/carrinho`, `/checkout`, `/api/release` e `/api/catalog/health` retornou HTTP 200; `/api/release` confirmou o SHA acima.
+- Vercel Preview mais recente: `dpl_BnCjpGTupbgrSxAn4YwTodXjtAQq`, `READY`, SHA `43442b66ad01720eaacafa06d824d6c855090af4`; URL `https://mdh-3d-store-8unvqrfqa-markmathias.vercel.app`. Smoke remoto em `/`, `/catalogo`, `/carrinho`, `/checkout`, `/api/release` e `/api/catalog/health` retornou HTTP 200; `/api/release` confirmou o SHA acima. A diferença para o commit de aplicação `a6d51ac` é documental.
 - O Preview usa catálogo estático e overrides restritos à branch para manter banco, Blob, pagamentos e WhatsApp desativados. Nenhuma variável de produção foi alterada.
 - Produção continua intacta no SHA `ff0275bf5866fe66792a5adedfe88fd921ec5c5c`; nenhuma migration, alteração de preço ativo ou promoção foi executada.
 - Candidata local: `http://192.168.1.68:3000`; baseline isolado: `http://192.168.1.68:3001`. Ambos responderam HTTP 200; runtime da candidata confirmou o SHA `a6d51ac`. Endereço LAN detectado na interface Ethernet: `192.168.1.68`.
-- Link temporário Vercel Share para avaliação visual foi criado; validade informada pelo serviço: até 2026-12-13 20:05 UTC. O token de acesso não é armazenado neste repositório.
+- Link temporário Vercel Share para avaliação visual foi atualizado; validade informada pelo serviço: até 2026-12-13 20:18 UTC. O token de acesso não é armazenado neste repositório.
 
 ## Gates e matriz de aceite
 
@@ -34,7 +34,7 @@ Atualizado em 2026-12-12. Este é o registro autoritativo desta execução; dist
 - `npm run marketplace:axe` — PASS: 12 combinações de rota/viewport, zero violações; teclado e skip link verificados.
 - Capturas finais: `reports/mdh44/visual/candidate-release-final/manifest.json` — 40 combinações (8 rotas × 5 viewports), todas HTTP 200. Baseline: `reports/mdh44/visual/baseline-final/manifest.json`.
 - Lighthouse é medição de laboratório, não CrUX/Core Web Vitals p75. Cinco execuções por rota: home mediana Performance 100, LCP 1206 ms, CLS 0; categoria 100, 1211 ms, CLS 0; PDP 99, 1882 ms, CLS 0; catálogo 100, 1208 ms, CLS 0; checkout 90, LCP 3489 ms (faixa 3480–3645), CLS 0,052. Checkout não cumpre LCP ≤ 2,5 s; INP p75 de usuários não foi medido. Resumo: `reports/mdh44/lighthouse-repeats/candidate-release-final/summary.md`.
-- GitHub Actions no SHA final: `ci` concluído com sucesso; `ci-cd` quality-gates passou e `smoke-prod` foi skipped, pois não houve release de produção; `Industrial Quality Gate` falhou em `npm run commerce-os:score` após build, lint, typecheck e Playwright aprovados.
+- GitHub Actions no SHA de aplicação `a6d51ac`: `ci` concluído com sucesso; `ci-cd` quality-gates passou e `smoke-prod` foi skipped, pois não houve release de produção; `Industrial Quality Gate` falhou em `npm run commerce-os:score` após build, lint, typecheck e Playwright aprovados. No head documental `43442b6`, `ci` e `ci-cd` passaram; a execução de `Industrial Quality Gate` ainda estava em andamento na última consulta.
 - Falha do gate industrial: `ecommerceOperational=75/100`; verificações `ecommerce:catalog_integrity` e `ecommerce:no_runtime_phase_blockers`. O relatório local detectou `grinder-3-partes-premium` a R$64,90, custo de produção R$41,21 e margem 23,08%, inferior à política de 30%; também há dependências de banco, Mercado Pago e SMTP não homologadas, além de itens operacionais. Não alterar o preço automaticamente: revisão e aprovação do proprietário são necessárias.
 - Auditoria de produção (`npm run security:audit:production`) passou; scan de segredos não encontrou novos achados de alta confiança, mas reporta 64 históricos herdados. `npm audit` completo permanece com advisories de dependências já existentes; não foi executado autofix.
 - Ambiente local não comprovou login nem pagamentos: `AUTH_SECRET`, banco e segredos de gateway/email não estão configurados no ambiente de teste. A candidata ainda serve as páginas públicas.
