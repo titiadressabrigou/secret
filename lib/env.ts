@@ -155,6 +155,7 @@ export const envSchema = z.object({
   WHATSAPP_AUTOMATION: optionalBooleanString,
   CATALOG_SEARCH_V2: optionalBooleanString,
   ANIMATED_STOREFRONT: optionalBooleanString,
+  ANIME_PETS: optionalBooleanString,
   PROJECT_STUDIO_ENABLED: optionalBooleanString,
   UPSTASH_REDIS_REST_URL: optionalUrl,
   UPSTASH_REDIS_REST_TOKEN: optionalTrimmedString,
@@ -214,6 +215,10 @@ export function isMarketIntelligenceEnabled() {
 
 export function isContentStudioEnabled() {
   return isFeatureFlagEnabled("CONTENT_STUDIO");
+}
+
+export function isAnimePetsEnabled() {
+  return isFeatureFlagEnabled("ANIME_PETS");
 }
 
 export function isCatalogSearchV2Enabled() {

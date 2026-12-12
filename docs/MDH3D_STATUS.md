@@ -291,3 +291,44 @@ Esta é a atualização após a implementação incremental. O código local foi
 - Nenhuma promoção Vercel foi executada: o projeto/listagem continuam bloqueados por `403` e a CLI local permanece sem autenticação. Nenhuma migration Supabase, alteração de preço ativo, migração WhatsApp ou cobrança foi executada.
 - `reports/release-evidence.json` foi atualizado para separar o SHA commitado do SHA realmente observado no domínio público.
 - Estado final do repositório desta execução: `HEAD` e `origin/main` estavam sincronizados na verificação final, com a árvore de trabalho limpa. Os commits posteriores ao código funcional apenas registram evidências e a auditoria regenerada.
+
+## MDH3D 4.1 — Premium Commerce & AnimePetEngine — 2026-12-11
+
+Esta seção registra a implementação local desta rodada. A feature permanece desligada por padrão em produção; nenhuma migration remota, alteração de preço, migração de WhatsApp ou publicação Vercel foi executada.
+
+### Implementado e verificável
+
+- `AnimePetEngine` independente, carregado de forma dinâmica após interação/atraso, com Pointer Events, CSS transforms, `requestAnimationFrame`, pausa em aba oculta, `prefers-reduced-motion`, limites de viewport e sem motor 3D ou chamadas de IA.
+- Estados e transições cobertos: `IDLE`, `WALK`, `RUN`, `JUMP`, `FALL`, `LAND`, `SLEEP`, `DRAG`, `CLICK_REACTION`, `SPECIAL_ACTION`, `INTERACT`, `CELEBRATE` e `HIDDEN`.
+- Mochi, Kira e Byte são ilustrações SVG originais MDH3D; nenhum sprite externo foi baixado ou publicado. A pesquisa de licenças e o fluxo de aprovação estão em `docs/adr/anime-pets.md`.
+- Clique, duplo clique, arraste por mouse/toque, interação entre pets, menu de contexto, seleção, tamanho, quantidade, pausa, ocultação e persistência local. O máximo inicial é três no desktop e um em ponteiro coarse/mobile.
+- Rotas críticas (checkout, pagamento, login, cadastro, conta, admin, orçamento, personalização e rastreio) ocultam o engine; a área da camada não captura ponteiro fora do personagem; formulários críticos suspendem a interação.
+- `/admin/anime-pets` e APIs administrativas persistem configuração, ativos, direitos, campanhas e auditoria; ativos externos ficam em rascunho até direitos verificáveis. `GET /api/anime-pets/settings` entrega somente configurações públicas seguras ao runtime e usa fallback offline.
+- Preview isolado `/preview/neoglass-2026` usa catálogo real, mostra os pets e não altera dados comerciais. O MDH-01, catálogo, preços, carrinho e checkout permanecem separados dos pets.
+- `prefetch` foi desabilitado somente para links da conta client-only no header/footer, evitando prefetch RSC desnecessário sem alterar a navegação.
+- Migrations aditivas preparadas em `prisma/migrations/006_anime_pets/` e `supabase/migrations/20261211120000_anime_pets.sql`; não aplicadas remotamente.
+
+### Evidência local desta etapa
+
+- `npm run prisma:validate`: passou.
+- `npm run typecheck`: passou.
+- `npm run lint:check`: passou.
+- `npm run build`: passou; Next.js coletou `/admin/anime-pets`, APIs administrativas e `/api/anime-pets/settings`.
+- `node --test tests/anime-pets.test.mjs`: `6 passed`.
+- `npm test -- --reporter=line`: `94 passed`, `7 skipped`, `0 failed`.
+- `npx playwright test tests/e2e/neoglass-preview.spec.ts --reporter=line`: `1 passed`; validou renderização, clique, menu, ocultação e reabertura.
+- `npm run test:images`: passou com `538` produtos públicos verificados; `npm run validate:assets:fs`: passou com `248` assets.
+- `npm run security:audit`: passou sem achados críticos; `npm run security:scan-secrets`: `0` achados atuais/introduzidos, `64` históricos herdados documentados.
+- `git diff --check`: passou.
+
+### Bloqueios que permanecem reais
+
+- `ANIME_PETS` continua `false` no `.env.example`; ativação exige revisão administrativa, migration aplicada em homologação e medição de performance/conversão. O preview é a única superfície que força visualização.
+- Não há prova de licença comercial de personagens externos; por isso nenhum asset de franquia foi incorporado.
+- Supabase remoto, backup/restore/RLS, Vercel READY, domínio público no novo SHA, Mercado Pago, SMTP, Meta/WhatsApp e IA continuam bloqueados pelas credenciais/autorizações ausentes.
+- Lighthouse/axe em produção, métricas reais de conversão e comparação pública com/sem pets ainda não foram comprovados nesta máquina.
+
+### Rollback
+
+- Desligar `ANIME_PETS` remove o engine do storefront sem tocar catálogo ou banco.
+- Reverter o commit desta rodada remove UI, APIs, arte e migrations preparadas; migrations remotas não são desfeitas automaticamente porque não foram aplicadas.

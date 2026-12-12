@@ -14,6 +14,7 @@ const NetworkStatusBanner = dynamic(() => import("@/components/network-status-ba
 const PwaRegister = dynamic(() => import("@/components/pwa-register").then((module) => module.PwaRegister), { ssr: false });
 const TikTokPixel = dynamic(() => import("@/components/tiktok-pixel").then((module) => module.TikTokPixel), { ssr: false });
 const WebVitals = dynamic(() => import("@/components/web-vitals").then((module) => module.WebVitals), { ssr: false });
+const AnimePetEngine = dynamic(() => import("@/components/anime-pets/anime-pet-engine").then((module) => module.AnimePetEngine), { ssr: false });
 
 type DeferredLayoutWidgetsProps = {
   cardCheckoutReady: boolean;
@@ -24,6 +25,7 @@ type DeferredLayoutWidgetsProps = {
   chatwootBaseUrl: string | null;
   chatwootWebsiteToken: string;
   liveChatMode: "chatwoot" | "native" | "whatsapp";
+  animePetsEnabled: boolean;
 };
 
 export function DeferredLayoutWidgets({
@@ -31,6 +33,7 @@ export function DeferredLayoutWidgets({
   chatwootBaseUrl,
   chatwootWebsiteToken,
   liveChatMode,
+  animePetsEnabled,
 }: DeferredLayoutWidgetsProps) {
   const [ready, setReady] = useState(false);
   const pathname = usePathname();
@@ -70,6 +73,7 @@ export function DeferredLayoutWidgets({
       <TikTokPixel />
       <WebVitals />
       <NetworkStatusBanner />
+      {animePetsEnabled ? <AnimePetEngine enabled /> : null}
     </>
   );
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T00:48:08.127Z",
+  "generatedAt": "2026-12-12T02:30:09.595Z",
   "ok": true,
   "headers": [
     {
@@ -108,6 +108,21 @@
       "file": "app/api/admin/analytics/health/route.ts",
       "protected": true,
       "mutates": false
+    },
+    {
+      "file": "app/api/admin/anime-pets/assets/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
+      "file": "app/api/admin/anime-pets/assets/[id]/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
+      "file": "app/api/admin/anime-pets/route.ts",
+      "protected": true,
+      "mutates": true
     },
     {
       "file": "app/api/admin/catalog/replace-images/route.ts",
@@ -431,6 +446,44 @@
         "GET"
       ],
       "readsBody": false,
+      "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": false
+    },
+    {
+      "file": "app/api/admin/anime-pets/assets/route.ts",
+      "sensitive": true,
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "readsBody": true,
+      "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": false
+    },
+    {
+      "file": "app/api/admin/anime-pets/assets/[id]/route.ts",
+      "sensitive": true,
+      "methods": [
+        "PATCH"
+      ],
+      "readsBody": true,
+      "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": false
+    },
+    {
+      "file": "app/api/admin/anime-pets/route.ts",
+      "sensitive": true,
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "readsBody": true,
       "readsQuery": false,
       "protectedAdmin": true,
       "hasValidation": true,

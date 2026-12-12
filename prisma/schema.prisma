@@ -1875,6 +1875,45 @@ model ContentCampaign {
   @@index([createdBy, createdAt])
 }
 
+model AnimePetSettings {
+  id                String   @id
+  enabled           Boolean  @default(false)
+  maxDesktop        Int      @default(3)
+  maxMobile         Int      @default(1)
+  size              Int      @default(68)
+  speed             Decimal  @default(1.0) @db.Decimal(3, 1)
+  allowedRoutes     String[] @default([])
+  enabledPetIds     String[] @default([])
+  commercialEvents  Boolean  @default(true)
+  seasonalCampaign  String?
+  updatedBy         String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([enabled, updatedAt])
+}
+
+model AnimePetAsset {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  name            String
+  sourceType      String   @default("ORIGINAL")
+  sourceUrl       String?
+  licenseUrl      String?
+  rightsStatus    String   @default("PENDING_REVIEW")
+  rightsEvidence  String?  @db.Text
+  status          String   @default("DRAFT")
+  animations      Json?
+  createdBy       String?
+  approvedBy      String?
+  approvedAt      DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status, rightsStatus])
+  @@index([createdBy, createdAt])
+}
+
 model ConversationAssignment {
   id         String   @id @default(cuid())
   threadId   String

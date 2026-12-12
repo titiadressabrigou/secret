@@ -43,3 +43,12 @@ Data de captura: 2026-12-11. Este registro separa o que foi realmente executado 
 ## Regra de evidência
 
 Uma funcionalidade só pode ser marcada como publicada depois de código, teste, ambiente, SHA, runtime e rollback serem comprovados. “Plugin disponível” não conta como execução.
+
+## MDH3D 4.1 — AnimePetEngine
+
+- USED: pesquisa web de licenciamento (Unity Asset Store e candidato CC0 no itch.io); decisão registrada em `docs/adr/anime-pets.md`.
+- USED: implementação local com React, Pointer Events, CSS e máquina de estados; sem motor 3D adicional e sem chamadas de IA para pets.
+- USED: build, TypeScript, lint, Playwright, testes Node, validação de imagens/assets, auditoria de segurança e scan de segredos no workspace `M:\\loja\\mdh3d`.
+- USED: integração de configuração administrativa persistida via `GET /api/anime-pets/settings`, com allowlist pública e fallback sem banco.
+- BLOCKED: nenhum asset externo foi autorizado para publicação; licença comercial exige conferência humana e evidência persistida.
+- DEFERRED: integração de asset externo, publicação Vercel, migrations Supabase e medição de conversão em produção.

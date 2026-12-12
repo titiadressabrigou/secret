@@ -4,6 +4,10 @@ const BASE_URL = process.env.SMOKE_BASE_URL || "http://localhost:3000";
 
 test.describe("Preview NeoGlass Commerce OS 2026", () => {
   test("renderiza a prévia isolada com dados reais e WhatsApp oficial", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.localStorage.removeItem("mdh3d:anime-pets:preferences:v1");
+      window.localStorage.setItem("mdh_cookie_consent", "accepted");
+    });
     const consoleErrors: string[] = [];
     page.on("console", (message) => {
       if (message.type() === "error") consoleErrors.push(message.text());
@@ -21,6 +25,19 @@ test.describe("Preview NeoGlass Commerce OS 2026", () => {
     await expect(page.getByTestId("neoglass-cinematic-product")).toContainText("Product detail simulation");
     await expect(page.getByTestId("neoglass-configurator")).toContainText("3D Lab Configurator");
     await expect(page.getByTestId("neoglass-admin-command")).toContainText("Métricas verificáveis");
+    const petEngine = page.getByTestId("anime-pet-engine");
+    await expect(petEngine).toBeVisible();
+    const mochi = petEngine.getByRole("button", { name: /Mochi/ });
+    await expect(mochi).toBeVisible();
+    await mochi.click();
+    await expect(mochi).toHaveClass(/anime-pet-state-click_reaction/);
+    await petEngine.getByRole("button", { name: /Configurar mascotes/ }).click();
+    await expect(page.getByRole("dialog", { name: /Preferências dos mascotes/ })).toBeVisible();
+    await page.getByRole("button", { name: "Ocultar" }).click();
+    await expect(petEngine).toBeHidden();
+    await expect(page.getByRole("button", { name: /Mostrar mascotes/ })).toBeVisible();
+    await page.getByRole("button", { name: /Mostrar mascotes/ }).click();
+    await expect(page.getByTestId("anime-pet-engine")).toBeVisible();
     await expect(page.getByRole("tab", { name: /Neo Glass/ })).toBeVisible();
     await expect(page.getByRole("tab", { name: /Editorial Industrial/ })).toBeVisible();
     await expect(page.getByRole("tab", { name: /Anime Studio/ })).toBeVisible();

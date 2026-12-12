@@ -14,3 +14,6 @@ inventory-production,PARTIAL,src/lib/inventory; src/lib/production,remote persis
 security-lgpd,PARTIAL,security scripts and RLS migrations,restore/RLS/secret scan evidence on homologation,security
 performance-accessibility,PARTIAL,local build and image gates,Lighthouse/axe/Playwright evidence at required viewports,frontend
 deploy,BLOCKED_EXTERNAL,public SHA mismatch and Vercel 403,authenticated READY preview and release endpoint match,release
+anime-pets-runtime,LOCAL_VERIFIED,src/lib/anime-pets; components/anime-pets; tests/anime-pets.test.mjs; tests/e2e/neoglass-preview.spec.ts,enable feature flag only after preview approval and production performance evidence,frontend
+anime-pets-admin,LOCAL_VERIFIED,app/admin/anime-pets; app/api/admin/anime-pets; prisma/migrations/006_anime_pets,apply additive migration in homologation and verify admin role/RLS,engineering
+anime-pets-licensing,BLOCKED_EXTERNAL,docs/adr/anime-pets.md; app/api/admin/anime-pets/assets,record human-reviewed commercial rights before external asset publication,legal-commerce

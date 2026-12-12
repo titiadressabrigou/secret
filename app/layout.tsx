@@ -26,6 +26,7 @@ import {
   isAiAssistantConfigured,
   isCardCheckoutConfigured,
   isChatwootWidgetConfigured,
+  isAnimePetsEnabled,
 } from '@/lib/env';
 import { getStorefrontGtmId, getStorefrontMetaPixelId } from '@/lib/mdh-store/config';
 
@@ -49,6 +50,7 @@ const gaMeasurementId = (process.env.NEXT_PUBLIC_GA4_ID || process.env.NEXT_PUBL
 const storefrontGtmId = getStorefrontGtmId();
 const storefrontMetaPixelId = getStorefrontMetaPixelId();
 const vercelTelemetryEnabled = process.env.VERCEL === '1' || process.env.NEXT_PUBLIC_ENABLE_VERCEL_TELEMETRY === 'true';
+const animePetsEnabled = isAnimePetsEnabled();
 const organizationJsonLd = {
   '@context': 'https://schema.org',
   '@type': ['Organization', 'LocalBusiness', 'Store'],
@@ -259,6 +261,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               chatwootBaseUrl={chatwootBaseUrl}
               chatwootWebsiteToken={chatwootWebsiteToken}
               liveChatMode={liveChatMode}
+              animePetsEnabled={animePetsEnabled}
             />
             </ToastProvider>
           </CartProvider>

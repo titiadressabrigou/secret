@@ -26,6 +26,7 @@ const adminLinkGroups = [
       ["/admin/pricing", "Pricing PRO"],
       ["/admin/market-intelligence", "Radar de mercado"],
       ["/admin/content", "Content Studio"],
+      ["/admin/anime-pets", "Anime Pets"],
       ["/admin/inbox", "Inbox"],
       ["/admin/reviews", "Avaliações"],
       ["/admin/support", "Suporte"],

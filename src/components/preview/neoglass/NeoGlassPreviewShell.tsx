@@ -9,6 +9,7 @@ import { NeoGlassHeaderPreview } from "@/src/components/preview/neoglass/NeoGlas
 import { NeonSearchPreview } from "@/src/components/preview/neoglass/NeonSearchPreview";
 import { ProductGlassCardPreview } from "@/src/components/preview/neoglass/ProductGlassCardPreview";
 import { QuoteConfiguratorPreview } from "@/src/components/preview/neoglass/QuoteConfiguratorPreview";
+import { AnimePetEngine } from "@/components/anime-pets/anime-pet-engine";
 import type { NeoGlassPreviewData, NeoGlassPreviewProduct, NeoGlassVisualVariant } from "@/src/components/preview/neoglass/types";
 
 type NeoGlassPreviewShellProps = {
@@ -58,6 +59,7 @@ export function NeoGlassPreviewShell({
         whatsappUrl={data.whatsappUrl}
         catalogUrl={data.catalogUrl}
       />
+      <AnimePetEngine enabled preview />
 
       <NeonSearchPreview
         query={query}

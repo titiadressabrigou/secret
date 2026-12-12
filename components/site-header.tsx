@@ -61,7 +61,7 @@ export function SiteHeader(_props: SiteHeaderProps) {
         </form>
         <div className="experience-header-actions">
           <Link href="/rastrear" className="experience-orders-link">Acompanhar pedido</Link>
-          <Link href={session.loggedIn ? "/conta" : "/login"} className="experience-icon-link" aria-label="Minha conta">
+          <Link prefetch={false} href={session.loggedIn ? "/conta" : "/login"} className="experience-icon-link" aria-label="Minha conta">
             <UserRound size={21} aria-hidden="true" /><span className="experience-action-label">Conta</span>
           </Link>
           <Link href="/carrinho" className="experience-icon-link" aria-label={`Carrinho, ${count} itens`}>
@@ -79,7 +79,7 @@ export function SiteHeader(_props: SiteHeaderProps) {
       {mobileOpen ? (
         <nav id="experience-mobile-menu" className="experience-mobile-menu" aria-label="Menu principal">
           {navigation.map((item) => <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)}>{item.label}<span aria-hidden="true">↗</span></Link>)}
-          <Link href="/conta">Minha conta e pedidos</Link>
+          <Link prefetch={false} href="/conta">Minha conta e pedidos</Link>
           <Link href="/rastrear">Acompanhar pedido</Link>
           <Link href="/atendimento">Falar com a equipe</Link>
         </nav>

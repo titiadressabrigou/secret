@@ -22,6 +22,7 @@ Important variables added or documented in `.env.example`:
 - `AI_CHAT_FALLBACK_ENABLED`
 - `AI_CHAT_LOCAL_OPERATOR_ENABLED`
 - `AI_CHAT_MAX_MESSAGE_LENGTH`
+- `ANIME_PETS` — habilita o `AnimePetEngine` somente após aprovação de ativos e configuração administrativa.
 - `LOCAL_AGENT_SITE_URL`
 - `LOCAL_AGENT_SHARED_SECRET`
 - `OLLAMA_BASE_URL`
