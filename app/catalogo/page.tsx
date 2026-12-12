@@ -31,10 +31,16 @@ export default async function CatalogPage({ searchParams }: { searchParams?: Pro
     ],
   };
   return (
-    <div className="experience-container py-8 lg:py-12" data-official-product-count={catalog.length}>
+    <div className="experience-container mdh-commerce-surface py-8 lg:py-12" data-official-product-count={catalog.length} data-catalog-source="public-catalog">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, "\\u003c") }} />
       <p className="text-xs text-slate-300"><Link href="/">Início</Link> / Catálogo</p>
-      <div className="experience-section-heading mt-6"><div><p className="section-kicker">Explore as possibilidades</p><h1 className="!text-4xl !font-semibold !tracking-tight">Sua próxima peça está aqui.</h1><p>Escolha o que combina com você. Veja opções de tamanho, material e prazo em cada produto.</p></div><Link href="/sob-medida" className="btn-secondary">Quero algo sob medida ↗</Link></div>
+      <div className="experience-section-heading mt-6"><div><p className="section-kicker">Catálogo MDH 3D</p><h1 className="!text-4xl !font-semibold !tracking-tight">Escolha sua próxima peça.</h1><p>Compare opções reais de tamanho, material, personalização, prazo e preço antes de adicionar ao carrinho.</p></div><Link href="/sob-medida" className="btn-secondary">Quero algo sob medida ↗</Link></div>
+      <div className="mdh-catalog-signal" aria-label="Resumo do catálogo">
+        <span><strong>{catalog.length.toLocaleString("pt-BR")}</strong> itens publicados</span>
+        <span><strong>{catalog.filter((product) => product.readyToShip || product.status === "Pronta entrega").length.toLocaleString("pt-BR")}</strong> pronta entrega</span>
+        <span><strong>{catalog.filter((product) => product.customizable).length.toLocaleString("pt-BR")}</strong> personalizáveis</span>
+        <span>Pagamento e frete aparecem antes da confirmação</span>
+      </div>
       <section aria-label="Confiança e compra" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["Compra segura via checkout externo", "O pagamento é confirmado pelo provedor antes da produção."],

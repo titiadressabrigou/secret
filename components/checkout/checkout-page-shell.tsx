@@ -285,7 +285,7 @@ export function CheckoutPageShell({
 
   if (!hydrated) {
     return (
-      <section className="mx-auto flex min-h-[760px] max-w-7xl items-center px-6 py-16">
+      <section className="mdh-commerce-surface mx-auto flex min-h-[760px] max-w-7xl items-center px-6 py-16">
         <div className="glass-panel w-full animate-pulse p-8">
           <div className="h-8 w-48 rounded-full bg-white/10" />
           <div className="mt-6 grid gap-6 lg:grid-cols-[0.98fr_1.02fr]">
@@ -299,7 +299,7 @@ export function CheckoutPageShell({
 
   if (items.length === 0) {
     return (
-      <section className="mx-auto flex min-h-[760px] max-w-7xl items-center px-6 py-16">
+      <section className="mdh-commerce-surface mx-auto flex min-h-[760px] max-w-7xl items-center px-6 py-16">
         <div className="glass-panel w-full p-8 text-center md:p-10">
           <p className="section-kicker">Checkout</p>
           <h1 className="section-title">Seu checkout começa no carrinho.</h1>
@@ -320,7 +320,7 @@ export function CheckoutPageShell({
   }
 
   return (
-    <section className="mx-auto max-w-7xl px-6 py-12 md:py-16">
+    <section className="mdh-commerce-surface mx-auto max-w-7xl px-6 py-12 md:py-16">
       <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="section-kicker">Checkout</p>

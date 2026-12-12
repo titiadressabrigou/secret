@@ -359,3 +359,55 @@ Esta é a evidência mais recente desta execução e substitui os bloqueios exte
 - Código publicado e produção estão alinhados pelo SHA de release.
 - Dados existentes não foram apagados, preços ativos não foram alterados e nenhum gateway, WhatsApp ou mensagem foi acionado.
 - Pendência externa isolada: o owner do Storage precisa aplicar as policies de `storage.objects` no painel SQL do projeto, caso uploads diretos autenticados pelo navegador sejam necessários; uploads server-side continuam protegidos pelo service role.
+
+## MDH3D 4.3 — recuperação comercial local verificável — 2026-12-12
+
+Esta seção registra somente a rodada executada agora. Ela não substitui a aprovação de produção e não declara os gates externos como concluídos.
+
+### G0/G1 — evidência atual
+
+- Produção responde `https://www.mdh3d.com.br/api/catalog/health` com `200`, `ok=true`, `configuredSource=static`, `servedSource=static`, `fallbackActive=false`, `publicCount=538`, `database.configured=false` e `database.connectable=false`.
+- A configuração da Vercel ainda não possui `CATALOG_SOURCE`, `ANIME_PETS`, `PRICING_V2`, `MARKET_INTELLIGENCE`, `PROJECT_STUDIO` ou `CONTENT_STUDIO`; portanto não houve ativação silenciosa de módulos nem troca de fonte de preço.
+- A identidade Prisma/Supabase continua não comprovada para o catálogo comercial. As tabelas legadas do projeto Supabase confirmado não são prova de que sejam o banco usado por `DATABASE_URL`; nenhuma migration comercial ou alteração de preço foi executada nesta rodada.
+- O gate G1 permanece bloqueado até existir backup restaurado em ambiente isolado, contagens reconciliadas, schema comercial confirmado e teste de leitura/escrita reversível. O catálogo estático é contingência explícita, não fonte dinâmica definitiva.
+
+### G2 — mudança perceptível nas rotas públicas
+
+- A home real `/` recebeu a hierarquia de compra “Escolha com clareza. Leve algo único.”, sinais calculados a partir dos 538 produtos (`pronta entrega`, `personalizáveis`, Pix), CTA de catálogo e CTA de sob medida sem números fictícios.
+- `/catalogo` agora exibe a nova hierarquia comercial, resumo real de itens publicados/pronta-entrega/personalizáveis e a mesma superfície visual premium.
+- `/busca`, `/catalogo/[slug]`, `/carrinho` e `/checkout` passaram a marcar e utilizar a superfície pública `mdh-commerce-surface`, consolidando fundo grafite, contraste, bordas, foco de teclado, CTA âmbar e estados de hover sem neon excessivo.
+- A camada visual foi adicionada em `app/experience.css` com responsividade para telas estreitas, área de toque preservada e `prefers-reduced-motion`; não foi introduzido WebGL, chamada de IA ou efeito que bloqueie a compra.
+- Nenhuma avaliação, venda, escassez, desconto, prazo ou métrica foi inventada. Os valores exibidos são os dados atuais do catálogo estático.
+
+### Verificação local reproduzível
+
+- Build de produção local: `npm run build` terminou com `BUILD_EXIT=0`.
+- `npm run typecheck`: `0`.
+- `npm run lint:check`: `0`.
+- `npm run validate:public-regressions`: passou com `538 produtos públicos ativos` e `11 jogos`.
+- `npm run validate:industrial-ui`: passou.
+- Servidor standalone ativo em `0.0.0.0:3000`; IP LAN detectado nesta máquina: `192.168.1.65`. Rotas `/`, `/catalogo`, `/busca`, `/carrinho` e `/checkout` retornaram `200` e contêm a nova marcação local.
+- Smoke Playwright contra o build standalone em `http://192.168.1.65:3000`: `38 passed`, `0 failed`, `50.0s`, cobrindo home, catálogo, PDP, carrinho, checkout, APIs públicas, sitemap, robots e rotas protegidas.
+- Uma tentativa anterior contra `next dev` não é aceite como evidência: o processo foi encerrado por `ERR_WORKER_OUT_OF_MEMORY` após os dois primeiros testes. O resultado válido é o smoke acima no servidor standalone, que é o modo usado para produção.
+
+### Comparação com produção e estado de release
+
+- Local contém `mdh-commerce-surface`, a nova copy e o sinal de catálogo; produção ainda não contém esses marcadores porque continua no deployment anterior confirmado pelo endpoint `/api/release`.
+- Não houve commit, push, deploy Vercel ou migration Supabase nesta rodada. A produção permanece protegida até o diff ser revisado e o release ser autorizado.
+- Para o próximo release: revisar o diff, criar commit rastreável, push para `origin/main`, aguardar deployment `READY`, conferir `/api/release` com o novo SHA e repetir smoke público antes de promover domínio.
+
+### Gates ainda não aprovados
+
+- G1: identidade/backup/restore/schema Prisma e fonte dinâmica única de catálogo/preço.
+- G3: pesquisa real de 50 SKUs, três vendedores independentes por SKU elegível, lote aprovado e preço consistente no checkout.
+- G4/G5: licenças comerciais de novos modelos, pets profissionais licenciados e MDH-01 com catálogo real.
+- G6/G7/G8: Mercado Pago, SMTP, WhatsApp Coexistence, analytics real, axe/Lighthouse/CWV, RLS com usuários reais, rollback e aceite humano de produção.
+
+### Correção final do preview LAN
+
+- O primeiro acesso pelo IP LAN parecia produção porque a canonicalização de domínio redirecionava `192.168.1.65` para `www.mdh3d.com.br`; o middleware agora reconhece hosts privados RFC1918 como desenvolvimento local para essa finalidade.
+- O build standalone também aplicava `upgrade-insecure-requests` e HSTS a assets HTTP da LAN, deixando a página sem CSS no navegador. `MDH_LOCAL_PREVIEW=true` desliga somente essas duas diretivas no preview; o build Vercel sem essa variável mantém HTTPS forçado e HSTS.
+- O rate limit global agora não penaliza hosts privados do preview, evitando falsos `429` em smoke sequencial; rotas públicas em produção continuam limitadas.
+- A versão final foi reconstruída com `MDH_LOCAL_PREVIEW=true`, servida em `0.0.0.0:3000` com `VERCEL_ENV=development` e conferida em `http://192.168.1.65:3000/`. O endereço `.69` não está atribuído a nenhuma interface desta máquina; os IPs detectados foram `192.168.1.65` e `192.168.56.1`.
+- Comando reproduzível do preview: `$env:MDH_LOCAL_PREVIEW='true'; $env:VERCEL_ENV='development'; $env:HOSTNAME='0.0.0.0'; $env:PORT='3000'; npm run start`.
+- Após essa correção: `npm run build` terminou `0`, `npm run typecheck` terminou `0`, `npm run lint:check` terminou `0`, e o smoke Playwright na LAN terminou `38 passed`, `0 failed`, `30.0s`.

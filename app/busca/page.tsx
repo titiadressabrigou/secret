@@ -39,12 +39,12 @@ export default async function BuscaPage({ searchParams }: { searchParams?: Promi
   const customizableCount = catalog.filter((product) => product.customizable).length;
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <main className="mdh-commerce-surface mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <section className="rounded-[32px] border border-white/10 bg-[linear-gradient(135deg,rgba(8,19,27,0.98),rgba(7,16,22,0.94))] p-6 shadow-[0_24px_80px_rgba(2,8,23,0.3)] md:p-8">
         <div className="grid gap-6 lg:grid-cols-[1fr_0.78fr] lg:items-end">
           <div>
             <p className="section-kicker">Busca comercial</p>
-            <h1 className="mt-2 text-4xl font-black text-white md:text-5xl">Encontre mais rapido o produto certo para fechar.</h1>
+            <h1 className="mt-2 text-4xl font-black text-white md:text-5xl">Encontre rápido o produto certo para comprar.</h1>
             <p className="mt-4 max-w-3xl text-base leading-7 text-white/68">
               A busca usa sinonimos do catalogo, aceita erro pequeno de digitacao, guarda recentes no navegador e mantem URL compartilhavel para retomada.
             </p>

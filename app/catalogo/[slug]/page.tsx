@@ -400,7 +400,7 @@ export default async function ProductPage({
           pricePix: product.pricePix,
         }}
       />
-      <section className="pdp-visual-shell relative mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:py-16">
+      <section className="mdh-commerce-surface pdp-visual-shell relative mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:py-16">
       <div className="mdh-cad-grid pointer-events-none absolute inset-x-4 top-0 -z-10 h-[520px] rounded-[8px] opacity-30" />
       <div className="mb-6 flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.18em] text-white/50">
         <Link href="/" className="transition hover:text-cyan-100">Início</Link>

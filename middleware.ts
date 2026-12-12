@@ -51,6 +51,19 @@ function isUnsafeMethod(method: string) {
   return method !== "GET" && method !== "HEAD" && method !== "OPTIONS";
 }
 
+function isLocalDevelopmentHost(host: string) {
+  const hostname = host.replace(/:\d+$/, "").replace(/^\[/, "").replace(/\]$/, "").toLowerCase();
+  return (
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname === "0.0.0.0" ||
+    hostname === "::1" ||
+    hostname.startsWith("10.") ||
+    hostname.startsWith("192.168.") ||
+    /^172\.(?:1[6-9]|2\d|3[01])\./.test(hostname)
+  );
+}
+
 function isSameOriginMutation(request: NextRequest) {
   const origin = request.headers.get("origin");
   if (origin) {
@@ -99,10 +112,8 @@ async function hasSellerSessionCookie(request: NextRequest) {
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const host = request.headers.get("host") || "";
-  const isLocalRequest =
-    host.includes("localhost") ||
-    host.includes("127.0.0.1") ||
-    host.includes("[::1]");
+  const isLocalRequest = isLocalDevelopmentHost(host);
+  const enforceHttpsHeaders = process.env.NODE_ENV === "production" && process.env.MDH_LOCAL_PREVIEW !== "true" && !isLocalRequest;
   const requestId = request.headers.get("x-request-id") || crypto.randomUUID();
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
   const requestHeaders = new Headers(request.headers);
@@ -236,7 +247,7 @@ export async function middleware(request: NextRequest) {
     "frame-ancestors 'none'",
   ];
 
-  if (process.env.NODE_ENV === "production") {
+  if (enforceHttpsHeaders) {
     cspRules.push("upgrade-insecure-requests");
   }
 
@@ -253,7 +264,7 @@ export async function middleware(request: NextRequest) {
     applyNoStoreHeaders(response, { varyCookie: true });
   }
 
-  if (process.env.NODE_ENV === "production") {
+  if (enforceHttpsHeaders) {
     response.headers.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
   }
 

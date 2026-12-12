@@ -175,19 +175,25 @@ export default async function HomePage() {
   }));
 
   return (
-    <div className="experience-home" data-home-duplicate-count={duplicateIds.length} data-official-product-count={publicStats.activeProductCount}>
+    <div className="experience-home mdh-commerce-surface" data-home-duplicate-count={duplicateIds.length} data-official-product-count={publicStats.activeProductCount}>
       <section className="experience-container experience-hero" aria-labelledby="home-title">
         <div>
-          <p className="experience-eyebrow">Engenharia criativa · Impressão 3D</p>
-          <h1 id="home-title">Dê forma ao<br /><span>extraordinário.</span></h1>
-          <p className="experience-hero-copy">Objetos autorais para colecionar, presentear e transformar o seu universo. Produção 3D sob encomenda com transparência em cada etapa.</p>
+          <p className="experience-eyebrow">Impressão 3D · Rio de Janeiro</p>
+          <h1 id="home-title">Escolha com clareza.<br /><span>Leve algo único.</span></h1>
+          <p className="experience-hero-copy">Peças impressas em 3D para presentear, organizar e personalizar seu espaço. Veja material, prazo e preço antes de comprar.</p>
           <div className="experience-hero-actions">
             <Link href="/catalogo" className="btn-primary gap-3">Encontrar minha peça <ArrowRight size={17} /></Link>
             <Link href="/sob-medida" className="btn-secondary">Criar algo meu</Link>
           </div>
           <div className="experience-hero-note">
             {entryPixPrice !== null ? <span>Seleção a partir de {formatCurrency(entryPixPrice)}</span> : null}
+            <span>{publicStats.activeProductCount.toLocaleString("pt-BR")} itens publicados</span>
             <span>Produção no Rio de Janeiro</span>
+          </div>
+          <div className="experience-hero-signals" aria-label="Informações comerciais">
+            <div><strong>{publicStats.readyToShipCount.toLocaleString("pt-BR")}</strong><span>pronta entrega</span></div>
+            <div><strong>{publicStats.customizableCount.toLocaleString("pt-BR")}</strong><span>personalizáveis</span></div>
+            <div><strong>Pix</strong><span>preço à vista</span></div>
           </div>
         </div>
         {hero ? (

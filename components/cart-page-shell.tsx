@@ -31,7 +31,7 @@ export function CartPageShell({ cardCheckoutReady = false }: { cardCheckoutReady
 
   if (!hydrated) {
     return (
-      <section className="mx-auto max-w-7xl px-6 py-16">
+      <section className="mdh-commerce-surface mx-auto max-w-7xl px-6 py-16">
         <div className="glass-panel animate-pulse p-8">
           <div className="h-6 w-48 rounded-full bg-white/10" />
           <div className="mt-6 grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
@@ -47,7 +47,7 @@ export function CartPageShell({ cardCheckoutReady = false }: { cardCheckoutReady
   }
 
   return (
-    <section className="mx-auto max-w-7xl px-6 py-12 md:py-16">
+    <section className="mdh-commerce-surface mx-auto max-w-7xl px-6 py-12 md:py-16">
       <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="section-kicker">Carrinho</p>

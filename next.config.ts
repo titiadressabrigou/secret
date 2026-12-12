@@ -39,7 +39,7 @@ const contentSecurityPolicy = [
   "base-uri 'self'",
   "form-action 'self' https://www.mercadopago.com.br https://www.mercadopago.com https://www.mercadolibre.com https://www.mercadolibre.com.br https://www.mercadolivre.com https://www.mercadolivre.com.br",
   "frame-ancestors 'none'",
-  ...(process.env.NODE_ENV === "production" ? ["upgrade-insecure-requests"] : []),
+  ...(process.env.NODE_ENV === "production" && process.env.MDH_LOCAL_PREVIEW !== "true" ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
 const securityHeaders = [
