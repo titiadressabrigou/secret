@@ -290,3 +290,4 @@ Esta é a atualização após a implementação incremental. O código local foi
 - Domínio público rechecado em `https://www.mdh3d.com.br/api/release`: HTTP `200`, release `2a143881e0167afee940be951073f965d52e3c24`; a produção ainda não está no commit novo.
 - Nenhuma promoção Vercel foi executada: o projeto/listagem continuam bloqueados por `403` e a CLI local permanece sem autenticação. Nenhuma migration Supabase, alteração de preço ativo, migração WhatsApp ou cobrança foi executada.
 - `reports/release-evidence.json` foi atualizado para separar o SHA commitado do SHA realmente observado no domínio público.
+- Estado final do repositório desta execução: `HEAD` e `origin/main` em `5231287529f5f14f0997065cb5d52da3a1d47665`; a árvore de trabalho está limpa. O código funcional está em `79e9fd0` e os commits posteriores apenas registram evidências e a auditoria regenerada.
