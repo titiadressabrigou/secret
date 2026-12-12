@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { PriceBatchStatus } from "@prisma/client";
 import { applyNoStoreHeaders } from "@/lib/http-cache";
@@ -6,6 +7,7 @@ import { canConnectToDatabase, prisma } from "@/lib/prisma";
 import { isPricingV2Enabled } from "@/lib/env";
 import { getServerSessionUser, isAdminSession } from "@/lib/server-session";
 import { approvePricingBatch, PricingBatchConflictError, publishPricingBatch } from "@/src/lib/pricing/batch-service";
+import { invalidateCatalogCache } from "@/lib/runtime-cache";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,6 +23,21 @@ const actionSchema = z.object({
   expectedVersion: z.number().int().positive(),
   note: z.string().trim().max(1_000).optional(),
 });
+
+async function refreshCatalogViews() {
+  try {
+    await invalidateCatalogCache();
+    revalidatePath("/");
+    revalidatePath("/catalogo");
+    revalidatePath("/catalogo/[slug]", "page");
+    revalidatePath("/catalog-data.json");
+    revalidatePath("/busca");
+    revalidatePath("/produto/[slug]", "page");
+    return { cacheRefreshed: true };
+  } catch {
+    return { cacheRefreshed: false, cacheWarning: "Preço publicado, mas a atualização de cache falhou; confira a vitrine antes de divulgar." };
+  }
+}
 
 export async function POST(request: Request, context: Context) {
   const user = await getServerSessionUser();
@@ -38,7 +55,7 @@ export async function POST(request: Request, context: Context) {
     }
     if (parsed.data.action === "publish") {
       const batch = await publishPricingBatch({ batchId: id, actorId: user.id, expectedVersion: parsed.data.expectedVersion });
-      return json({ ok: true, batch });
+      return json({ ok: true, batch, ...(await refreshCatalogViews()) });
     }
     const changed = await prisma.priceBatch.updateMany({
       where: { id, status: PriceBatchStatus.PENDING_APPROVAL, version: parsed.data.expectedVersion },

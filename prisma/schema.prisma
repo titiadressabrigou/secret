@@ -1747,6 +1747,134 @@ model ProductSearchIndex {
   @@index([availability, updatedAt])
 }
 
+model MarketSource {
+  id                    String               @id @default(cuid())
+  sourceKey             String               @unique
+  name                  String
+  kind                  String
+  baseUrl               String?
+  termsUrl              String?
+  allowedForResearch   Boolean              @default(false)
+  active                Boolean              @default(true)
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  observations          MarketObservation[]
+
+  @@index([active, kind])
+}
+
+model MarketObservation {
+  id                    String               @id @default(cuid())
+  sourceId              String
+  productKey            String
+  merchantId            String
+  variantKey            String?
+  material              String?
+  dimensions            String?
+  quantity              Int                  @default(1)
+  priceCents            Int
+  shippingCents         Int                  @default(0)
+  currency              String               @default("BRL")
+  observedAt            DateTime
+  validUntil            DateTime?
+  active                Boolean              @default(true)
+  evidenceHash          String               @unique
+  evidenceUrl            String?
+  confidenceBps         Int                  @default(0)
+  metadata              Json?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  source                MarketSource         @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  matches               MarketMatch[]
+
+  @@index([productKey, observedAt])
+  @@index([merchantId, observedAt])
+  @@index([sourceId, observedAt])
+}
+
+model RepricingRun {
+  id                    String               @id @default(cuid())
+  status                String               @default("DRY_RUN")
+  mode                  String               @default("DRY_RUN")
+  idempotencyKey        String               @unique
+  createdBy             String?
+  summary               Json?
+  startedAt             DateTime             @default(now())
+  finishedAt            DateTime?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  matches               MarketMatch[]
+  decisions             PriceDecision[]
+
+  @@index([status, createdAt])
+  @@index([createdBy, createdAt])
+}
+
+model MarketMatch {
+  id                    String               @id @default(cuid())
+  repricingRunId        String
+  observationId         String
+  productId             String
+  comparisonStatus      String
+  rejectReason          String?
+  similarityBps         Int?
+  createdAt             DateTime             @default(now())
+  run                   RepricingRun        @relation(fields: [repricingRunId], references: [id], onDelete: Cascade)
+  observation           MarketObservation   @relation(fields: [observationId], references: [id], onDelete: Cascade)
+
+  @@unique([repricingRunId, observationId])
+  @@index([productId, comparisonStatus])
+}
+
+model PriceDecision {
+  id                    String               @id @default(cuid())
+  repricingRunId        String
+  productId             String
+  productKey            String
+  status                String
+  reason                String
+  currentPriceCents     Int
+  floorPriceCents       Int
+  medianPriceCents      Int?
+  targetMinCents        Int?
+  targetMaxCents        Int?
+  suggestedPriceCents   Int?
+  comparableSellerCount Int                  @default(0)
+  approvedBy            String?
+  approvedAt            DateTime?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  run                   RepricingRun        @relation(fields: [repricingRunId], references: [id], onDelete: Cascade)
+
+  @@unique([repricingRunId, productId])
+  @@index([productId, createdAt])
+  @@index([status, createdAt])
+}
+
+model ContentCampaign {
+  id           String   @id @default(cuid())
+  title        String
+  sourceType   String   @default("MANUAL")
+  sourceRef    String?
+  objective    String
+  cta          String
+  status       String   @default("DRAFT")
+  channels     String[] @default([])
+  script       String?  @db.Text
+  mediaAssetIds String[] @default([])
+  scheduledAt  DateTime?
+  createdBy    String?
+  approvedBy   String?
+  approvedAt   DateTime?
+  publishedAt  DateTime?
+  metrics      Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status, updatedAt])
+  @@index([createdBy, createdAt])
+}
+
 model ConversationAssignment {
   id         String   @id @default(cuid())
   threadId   String

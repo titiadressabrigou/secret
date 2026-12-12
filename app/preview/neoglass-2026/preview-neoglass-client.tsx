@@ -2,11 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { NeoGlassPreviewShell } from "@/src/components/preview/neoglass/NeoGlassPreviewShell";
-import type { NeoGlassPreviewData } from "@/src/components/preview/neoglass/types";
+import type { NeoGlassPreviewData, NeoGlassVisualVariant } from "@/src/components/preview/neoglass/types";
 
 export function PreviewNeoGlassClient({ data }: { data: NeoGlassPreviewData }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Todos");
+  const [variant, setVariant] = useState<NeoGlassVisualVariant>("neo-glass");
 
   const filteredProducts = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -26,6 +27,8 @@ export function PreviewNeoGlassClient({ data }: { data: NeoGlassPreviewData }) {
       filteredProducts={filteredProducts}
       onQueryChange={setQuery}
       onCategoryChange={setCategory}
+      variant={variant}
+      onVariantChange={setVariant}
     />
   );
 }

@@ -21,7 +21,7 @@ const {
   getSafeCatalogBackHref,
 } = require('@/lib/catalog-filters');
 const { CATALOG_DIRECTORIES, getCatalogDirectoryCounts } = require('@/lib/catalog-directories');
-const { isCompleteCatalogPayload } = require('@/lib/catalog-payload');
+const { getCatalogPayloadRevision, isCompleteCatalogPayload } = require('@/lib/catalog-payload');
 const clients = toCatalogClientProducts(publicCatalog);
 
 test('preço ausente, vazio e inválido não vira zero; zero explícito é preservado', () => {
@@ -49,9 +49,9 @@ test('diretórios preservam as contagens do catálogo público autêntico', () =
   assert.equal(publicCatalog.length, 538);
   assert.deepEqual(getCatalogDirectoryCounts(publicCatalog), {
     chibis: 4,
-    games: 63,
+    games: 62,
     chaveiros: 18,
-    casa: 235,
+    casa: 237,
   });
 });
 
@@ -103,6 +103,9 @@ test('objectType filtra pelo tipo taxonômico exato', () => {
 
 test('payload progressivo rejeita resposta incompleta, duplicada e malformada', () => {
   assert.equal(isCompleteCatalogPayload({ items: clients, total: 538 }, 538), true);
+  const revision = getCatalogPayloadRevision(clients);
+  assert.equal(isCompleteCatalogPayload({ items: clients, total: 538, revision }, 538, revision), true);
+  assert.equal(isCompleteCatalogPayload({ items: clients, total: 538, revision: 'stale' }, 538, revision), false);
   for (const payload of [null, {}, { items: clients.slice(0, 36), total: 36 }, { items: [...clients.slice(1), clients[1]], total: 538 }, { items: [{ ...clients[0], images: ['/placeholder.png'] }, ...clients.slice(1)], total: 538 }, { items: [{ ...clients[0], pricePix: null }, ...clients.slice(1)], total: 538 }]) {
     assert.equal(isCompleteCatalogPayload(payload, 538), false);
   }

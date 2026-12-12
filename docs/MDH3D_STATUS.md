@@ -208,3 +208,76 @@ Esta seção substitui qualquer leitura de sucesso implícito das seções hist�
 
 - Reverter o commit desta rodada retorna o app à árvore anterior sem tocar no banco remoto.
 - Se as migrations forem aprovadas futuramente, aplicar somente em homologação, verificar contagens/RLS/restore e promover em ordem; rollback de aplicação não desfaz schema automaticamente.
+
+## MDH3D 4.0 — G0 reconciliado e G2 preparado — 2026-12-11
+
+Esta seção é a fotografia mais recente desta execução e substitui qualquer interpretação de que a versão local já está publicada.
+
+### Identidade comprovada
+
+- Workspace: `M:\\loja\\mdh3d`.
+- Branch local: `main`.
+- SHA local/GitHub auditado: `2a143881e0167afee940be951073f965d52e3c24`.
+- Domínio público observado em `/api/release`: `bc6f420f3e2553e4387f7bf7934f4ff757462242`; portanto local e produção ainda divergem.
+- Vercel: leitura do projeto e listagem de deployments retornaram `403`; o status `success` de um check não foi tratado como prova de deployment READY.
+- Supabase: dois projetos ativos foram vistos em modo read-only, mas o projeto de produção não foi identificado; nenhuma migration remota foi aplicada.
+
+### Artefatos G0
+
+- `reports/release-evidence.json`: reconciliação GitHub/Vercel/Supabase, ações proibidas e próximo gate.
+- `reports/requirements-matrix.csv`: matriz rastreável de requisitos e dependências.
+- `reports/tool-usage.md`: ferramentas usadas, adiadas, bloqueadas e não aplicáveis.
+- `docs/adr/market-pricing.md`: decisão para o Market Intelligence reutilizar o Pricing Engine PRO.
+- `docs/superpowers/plans/2026-12-11-mdh3d-4-smart-commerce.md`: ordem incremental de execução.
+
+### Gates locais executados nesta rodada
+
+- `npm run marketplace:phase0`: passou.
+- `npm run prisma:validate`: passou.
+- `npm run prisma:generate`: passou.
+- `npm run typecheck`: passou.
+- `npm run lint:check`: passou.
+- `npm run test:images`: passou (`538` produtos públicos verificados).
+- `npm run validate:assets:fs`: passou (`248` assets verificados).
+- `npm run marketplace:audit-phases`: passou e registrou baseline atual de `84,88%`.
+
+### Impedimentos que permanecem reais
+
+- Sem projeto Supabase confirmado, backup/restore/RLS remoto não podem ser declarados.
+- Sem acesso autenticado ao projeto Vercel, não é possível provar preview READY ou publicar o SHA local.
+- Sem evidência de mercado válida, nenhum preço foi alterado e nenhum desconto foi inventado.
+- Mercado Pago, SMTP, Meta/WhatsApp, IA externa, analytics runtime, Lighthouse/axe em produção e restore continuam gates externos.
+
+O próximo patch é o domínio de simulação do Market Intelligence, sem publicação automática, com testes de mediana, piso, conflito de margem, deduplicação e ausência de comparáveis.
+
+## MDH3D 4.0 — G2/G3 implementados localmente — 2026-12-11
+
+Esta é a atualização após a implementação incremental. O código local foi verificado; nenhuma integração externa, migration remota, alteração de preço ativo ou publicação em produção foi executada.
+
+### Implementado e verificável
+
+- Market Intelligence: domínio determinístico, validação de evidências, três vendedores independentes, mediana em centavos, alvo de R$ 1–R$ 2 abaixo da mediana e proteção pelo piso do Pricing Engine PRO. Conflitos retornam `CONFLITO_MARGEM`; ausência de evidência retorna `SEM_COMPARAVEL`; o fluxo é dry-run e exige revisão administrativa.
+- Market Intelligence persistente: schema Prisma, migrations versionadas, APIs administrativas e registro idempotente de fontes, observações, lotes e decisões. As migrations estão preparadas, mas continuam não aplicadas remotamente.
+- Catálogo: filtros, busca, coleção, preço, status, paginação e ordenação passaram a ser calculados no servidor para `/catalogo` e `/busca`; payloads carregados no cliente carregam revisão determinística para impedir mistura de versões.
+- Cache: publicação de lote de preço invalida as visões de catálogo, busca, PDP e endpoint de dados; a resposta informa se a atualização de cache foi concluída.
+- Content Studio: rascunhos persistentes, revisão, aprovação e agendamento, com auditoria e flag `CONTENT_STUDIO`; publicação externa ainda não existe no fluxo e não é simulada como concluída.
+- Direção artística: preview Neo Anime Editorial Hybrid com três variantes selecionáveis (`neo-glass`, `editorial-industrial`, `anime-studio`), motion acessível e métricas locais honestas; indicadores fictícios `100/100/100` e descrições genéricas foram removidos.
+
+### Evidência local desta etapa
+
+- `npm run build`: passou com Next.js 15.5.25 e Prisma 6.19.3.
+- `npm run prisma:validate`: passou.
+- `npm run prisma:generate`: passou.
+- `npm run typecheck`: passou.
+- `npm run lint:check`: passou.
+- Testes direcionados de catálogo e Market Intelligence: `20 passed`.
+- `npm run marketplace:phase0`, `npm run test:images` e `npm run validate:assets:fs`: passaram na execução registrada.
+
+### Estado não concluído
+
+- Produção pública ainda responde `bc6f420`; o workspace/GitHub contém `2a143881` antes deste patch. O acesso Vercel continua `403`/sem sessão CLI, portanto não há prova de deployment READY para este código.
+- Projeto Supabase de produção continua não identificado; backup/restore, RLS com usuários reais e migrations remotas não foram comprovados.
+- Comparáveis de mercado reais, preços ativos, Mercado Pago, SMTP, Meta/WhatsApp, IA externa, analytics runtime, Lighthouse/axe em ambiente publicado e teste E2E completo continuam pendentes.
+- A suíte completa em servidor limpo passou: `94 passed`, `7 skipped`, `0 failed`; o preview NeoGlass também passou isoladamente após corrigir o teste para o contrato visual atual.
+- `npm run security:audit` passou sem achados críticos; `npm run security:scan-secrets` encontrou `0` achados atuais/introduzidos e `64` históricos herdados já documentados.
+- O próximo gate é revisar o diff, criar commit rastreável e, se autorizado pela política do repositório, enviar somente o código ao GitHub. Deploy/promote Vercel permanece bloqueado até autenticação e verificação de commits.

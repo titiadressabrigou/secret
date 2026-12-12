@@ -11,9 +11,10 @@ import type { Product } from "@/lib/catalog";
 type Props = Omit<ComponentProps<typeof CatalogExplorer>, "products" | "syncUrl"> & {
   initialProducts: Product[];
   expectedTotal: number;
+  expectedRevision: string;
 };
 
-export function CatalogExplorerLoader({ initialProducts, expectedTotal, ...explorerProps }: Props) {
+export function CatalogExplorerLoader({ initialProducts, expectedTotal, expectedRevision, ...explorerProps }: Props) {
   const [products, setProducts] = useState(initialProducts);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     initialProducts.length >= expectedTotal ? "ready" : "loading"
@@ -32,7 +33,7 @@ export function CatalogExplorerLoader({ initialProducts, expectedTotal, ...explo
         const response = await fetch("/catalog-data.json", { signal: controller.signal });
         if (!response.ok) throw new Error("catalog_http_error");
         const payload: unknown = await response.json();
-        if (!isCompleteCatalogPayload(payload, expectedTotal)) {
+        if (!isCompleteCatalogPayload(payload, expectedTotal, expectedRevision)) {
           throw new Error("catalog_payload_invalid");
         }
         if (disposed) return;
@@ -51,7 +52,7 @@ export function CatalogExplorerLoader({ initialProducts, expectedTotal, ...explo
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [attempt, expectedTotal, initialProducts.length]);
+  }, [attempt, expectedRevision, expectedTotal, initialProducts.length]);
 
   return (
     <div data-catalog-load-state={status} data-catalog-loaded-count={products.length}>
@@ -76,7 +77,7 @@ export function CatalogExplorerLoader({ initialProducts, expectedTotal, ...explo
         <CatalogExplorer products={products} {...explorerProps} />
       ) : (
         <section aria-label="Prévia do catálogo, filtros disponíveis após carregamento completo">
-          <p className="mb-3 text-sm text-white/68">Prévia sem filtros. Sua seleção na URL será aplicada ao carregar o catálogo completo.</p>
+          <p className="mb-3 text-sm text-white/68">Prévia filtrada no servidor. O catálogo completo será sincronizado para habilitar todos os filtros e favoritos.</p>
           <CatalogGrid products={products} />
         </section>
       )}

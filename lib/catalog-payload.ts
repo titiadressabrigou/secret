@@ -1,9 +1,21 @@
 import type { Product } from '@/lib/catalog';
 
-export function isCompleteCatalogPayload(payload: unknown, expectedTotal: number): payload is { total: number; items: Product[] } {
+export function getCatalogPayloadRevision(products: Pick<Product, 'id'>[]) {
+  let hash = 2_166_136_261;
+  for (const product of products) {
+    const value = `${product.id}\u001f`;
+    for (let index = 0; index < value.length; index += 1) {
+      hash = Math.imul(hash ^ value.charCodeAt(index), 16_777_619) >>> 0;
+    }
+  }
+  return `${products.length}-${hash.toString(16).padStart(8, '0')}`;
+}
+
+export function isCompleteCatalogPayload(payload: unknown, expectedTotal: number, expectedRevision?: string): payload is { total: number; items: Product[]; revision?: string } {
   if (!payload || typeof payload !== 'object') return false;
-  const candidate = payload as { total?: unknown; items?: unknown };
+  const candidate = payload as { total?: unknown; items?: unknown; revision?: unknown };
   if (candidate.total !== expectedTotal || !Array.isArray(candidate.items) || candidate.items.length !== expectedTotal) return false;
+  if (expectedRevision && candidate.revision !== expectedRevision) return false;
   const ids = new Set<string>();
   return candidate.items.every((item: Product) => {
     if (!item || typeof item.id !== 'string' || !item.id || ids.has(item.id)) return false;

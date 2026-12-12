@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import { ContentPlaybook } from "@/components/content-playbook";
 import { getContentWorkflowSnapshot, getContentWorkflowStageLabel } from "@/lib/content-workflow";
 import { getServerSessionUser, isAdminSession } from "@/lib/server-session";
+import { isContentStudioEnabled } from "@/lib/env";
+import { AdminContentStudio } from "@/components/admin/admin-content-studio";
 
 export const dynamic = "force-dynamic";
 
@@ -16,12 +18,15 @@ export default async function AdminContentPage() {
     <section className="space-y-8">
       <div className="rounded-[32px] border border-white/10 bg-[linear-gradient(180deg,rgba(15,23,42,0.94),rgba(15,23,42,0.72))] p-6 shadow-[0_28px_80px_rgba(2,8,23,0.32)]">
         <p className="text-xs uppercase tracking-[0.2em] text-cyan-200">Painel MDH 3D</p>
-        <h1 className="mt-2 text-3xl font-black text-white">Publicacao e aprovacao de conteudo</h1>
+        <h1 className="mt-2 text-3xl font-black text-white">Content Studio: fila real e playbook</h1>
         <p className="mt-2 max-w-3xl text-sm leading-7 text-white/60">
-          O fluxo agora trata produto, landing e distribuicao como a mesma esteira: produto vira Reel, carrossel, Story, blog e FAQ sem perder CTA, prova e honestidade visual.
+          A fila persistente fica acima. O playbook abaixo é apenas referência editorial derivada do catálogo local; ele não representa publicação, métricas ou campanhas reais.
         </p>
       </div>
 
+      <AdminContentStudio enabled={isContentStudioEnabled()} />
+
+      <p className="text-xs uppercase tracking-[0.18em] text-white/45">Playbook local · não persistido</p>
       <div className="grid gap-4 md:grid-cols-5">
         {[
           { label: "Total na fila", value: snapshot.metrics.total },

@@ -15,9 +15,9 @@ type Hero3DShowcasePreviewProps = {
 export function Hero3DShowcasePreview({ product, metrics, whatsappUrl, catalogUrl }: Hero3DShowcasePreviewProps) {
   const stats = [
     { label: "Produtos ativos", value: metrics.activeProducts.toLocaleString("pt-BR") },
-    { label: "Pix/cartão", value: "R$ +1" },
+    { label: "Pagamento", value: "Pix + cartão" },
     { label: "Produção", value: product.productionWindow },
-    { label: "Marketplace ready", value: metrics.scoreLabel },
+    { label: "Mídia validada", value: metrics.validatedMedia.toLocaleString("pt-BR") },
   ];
 
   const floating = [

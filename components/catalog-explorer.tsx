@@ -21,6 +21,7 @@ import { SafeProductImage } from "@/components/safe-product-image";
 import { ProductPriceStack } from "@/components/product-price-stack";
 import { getProductImageCandidates, getProductImageAlt } from "@/lib/product-images";
 import { isProductRealPhoto, isProductVisualVerified } from "@/lib/product-visuals";
+import { CATALOG_PAGE_SIZE } from "@/lib/catalog-server-filter";
 import { useCart } from "@/lib/cart-context";
 import { trackAddToCart, trackSelectItem } from "@/lib/analytics";
 
@@ -41,7 +42,6 @@ type Props = {
   prioritizeInitialImages?: boolean;
   initialPage?: number;
 };
-const PAGE_SIZE = 18;
 const FAVORITES_KEY = "mdh_catalog_favorites";
 const labels: Record<string, string> = { type: "Tipo", style: "Estilo", universe: "Universo", character: "Personagem", useCase: "Uso", objectType: "Tipo de objeto", category: "Categoria", collection: "Coleção", custom: "Personalizáveis", min: "Preço mínimo", max: "Preço máximo", q: "Busca", material: "Material", status: "Disponibilidade", favorites: "Favoritos", mode: "Imagem", intent: "Finalidade" };
 const displayValues: Record<string, string> = { keychain: "Chaveiros", chibi: "Chibis", home: "Casa", games: "Games", "league-of-legends": "League of Legends", valorant: "Valorant", "1": "Sim" };
@@ -122,10 +122,10 @@ function Explorer({ products, basePath = "/catalogo", ...defaults }: Props) {
     });
     return matched.map(({ product }) => product);
   }, [products, searchKey, term, category, collection, intent, material, availability, minPrice, maxPrice, custom, mode, favorites, sort]);
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(filtered.length / CATALOG_PAGE_SIZE));
   const requestedPage = Number(searchParams.get("page") ?? defaults.initialPage ?? 1);
   const page = Math.min(totalPages, Number.isFinite(requestedPage) ? Math.max(1, Math.floor(requestedPage)) : 1);
-  const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const visible = filtered.slice((page - 1) * CATALOG_PAGE_SIZE, page * CATALOG_PAGE_SIZE);
 
   function update(changes: Record<string, string | null>, paging = false) {
     const params = new URLSearchParams(searchKey);

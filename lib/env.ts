@@ -148,6 +148,8 @@ export const envSchema = z.object({
   META_ENABLE_WHATSAPP_OUTBOUND: optionalBooleanString,
   META_ENABLE_MARKETING_API_SANDBOX: optionalBooleanString,
   PRICING_V2: optionalBooleanString,
+  MARKET_INTELLIGENCE: optionalBooleanString,
+  CONTENT_STUDIO: optionalBooleanString,
   PROJECT_STUDIO: optionalBooleanString,
   AI_CHAT: optionalBooleanString,
   WHATSAPP_AUTOMATION: optionalBooleanString,
@@ -204,6 +206,14 @@ export function isFeatureFlagEnabled(name: string, fallback = false) {
 
 export function isPricingV2Enabled() {
   return isFeatureFlagEnabled("PRICING_V2");
+}
+
+export function isMarketIntelligenceEnabled() {
+  return isFeatureFlagEnabled("MARKET_INTELLIGENCE");
+}
+
+export function isContentStudioEnabled() {
+  return isFeatureFlagEnabled("CONTENT_STUDIO");
 }
 
 export function isCatalogSearchV2Enabled() {

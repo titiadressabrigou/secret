@@ -9,7 +9,7 @@ import { NeoGlassHeaderPreview } from "@/src/components/preview/neoglass/NeoGlas
 import { NeonSearchPreview } from "@/src/components/preview/neoglass/NeonSearchPreview";
 import { ProductGlassCardPreview } from "@/src/components/preview/neoglass/ProductGlassCardPreview";
 import { QuoteConfiguratorPreview } from "@/src/components/preview/neoglass/QuoteConfiguratorPreview";
-import type { NeoGlassPreviewData, NeoGlassPreviewProduct } from "@/src/components/preview/neoglass/types";
+import type { NeoGlassPreviewData, NeoGlassPreviewProduct, NeoGlassVisualVariant } from "@/src/components/preview/neoglass/types";
 
 type NeoGlassPreviewShellProps = {
   data: NeoGlassPreviewData;
@@ -18,13 +18,16 @@ type NeoGlassPreviewShellProps = {
   filteredProducts: NeoGlassPreviewProduct[];
   onQueryChange: (value: string) => void;
   onCategoryChange: (value: string) => void;
+  variant: NeoGlassVisualVariant;
+  onVariantChange: (value: NeoGlassVisualVariant) => void;
 };
 
 const comparisonRows = [
   ["Tema atual", "Loja funcional preservada", "Preview não altera páginas públicas existentes"],
-  ["NeoGlass preview", "Glass dark, neon e marketplace visual", "Disponível apenas em /preview/neoglass-2026"],
+  ["Neo Glass", "Contraste neon e leitura de marketplace", "Teste visual em modo preview"],
+  ["Editorial Industrial", "Grade silenciosa e foco no produto", "Teste visual em modo preview"],
+  ["Anime Studio", "Energia original e decorativa", "Teste visual em modo preview"],
   ["Catálogo", "Fonte real mantida", "Produtos e preços renderizados sem escrita em dados"],
-  ["Operação", "Commerce OS 100/100/100", "Métricas exibidas no command center"],
 ];
 
 export function NeoGlassPreviewShell({
@@ -34,13 +37,21 @@ export function NeoGlassPreviewShell({
   filteredProducts,
   onQueryChange,
   onCategoryChange,
+  variant,
+  onVariantChange,
 }: NeoGlassPreviewShellProps) {
   const productsToShow = filteredProducts.length ? filteredProducts : data.featuredProducts;
 
   return (
-    <div className="neoglass-preview">
+    <div className="neoglass-preview" data-visual-variant={variant}>
       <div className="neo-ambient" aria-hidden="true" />
       <NeoGlassHeaderPreview whatsappUrl={data.whatsappUrl} catalogUrl={data.catalogUrl} />
+      <section className="neo-section neo-variant-switcher" aria-labelledby="neo-variant-title">
+        <div><p className="neo-eyebrow" id="neo-variant-title">Direção artística comparável</p><p className="neo-variant-copy">Escolha uma das três leituras. Nenhuma métrica visual é tratada como resultado de negócio.</p></div>
+        <div className="neo-variant-options" role="tablist" aria-label="Direções artísticas do preview">
+          {data.visualOptions.map((option) => <button key={option.id} type="button" role="tab" aria-selected={variant === option.id} className={variant === option.id ? "neo-variant-option is-active" : "neo-variant-option"} onClick={() => onVariantChange(option.id)}><strong>{option.label}</strong><small>{option.summary}</small></button>)}
+        </div>
+      </section>
       <Hero3DShowcasePreview
         product={data.heroProduct}
         metrics={data.metrics}
@@ -89,7 +100,7 @@ export function NeoGlassPreviewShell({
       <section className="neo-section neo-comparison" data-testid="neoglass-comparison">
         <div className="neo-section-heading">
           <p className="neo-eyebrow">Antes/depois</p>
-          <h2>Comparação visual sem publicar como tema final.</h2>
+          <h2>Comparação visual antes de qualquer tema final.</h2>
         </div>
         <div className="neo-comparison-table" role="table" aria-label="Comparação antes e depois do preview NeoGlass">
           <div role="row" className="neo-comparison-head">

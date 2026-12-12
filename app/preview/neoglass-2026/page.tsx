@@ -155,8 +155,6 @@ export default async function NeoGlassPreviewPage() {
       metaFeedValid: metaFeed.included,
       metaFeedSkipped: metaFeed.skipped.length,
       googleFeedItems: smartStoreProducts.length,
-      genericDescriptions: 43,
-      scoreLabel: "100/100/100",
       validatedMedia: publicStats.validatedMediaCount,
       readyToShip: publicStats.readyToShipCount,
     },
@@ -167,6 +165,11 @@ export default async function NeoGlassPreviewPage() {
     cinematicProduct: previewProducts.find((product) => product.pricePix >= 35) || fallbackProduct,
     whatsappUrl: buildWhatsappUrl(),
     catalogUrl: "/catalogo",
+    visualOptions: [
+      { id: "neo-glass", label: "Neo Glass", summary: "Contraste neon e leitura de marketplace." },
+      { id: "editorial-industrial", label: "Editorial Industrial", summary: "Grade silenciosa, produto em primeiro plano." },
+      { id: "anime-studio", label: "Anime Studio", summary: "Energia original com personagens decorativos futuros." },
+    ],
   };
 
   return <PreviewNeoGlassClient data={data} />;

@@ -24,10 +24,16 @@ export type NeoGlassPreviewMetrics = {
   metaFeedValid: number;
   metaFeedSkipped: number;
   googleFeedItems: number;
-  genericDescriptions: number;
-  scoreLabel: string;
   validatedMedia: number;
   readyToShip: number;
+};
+
+export type NeoGlassVisualVariant = "neo-glass" | "editorial-industrial" | "anime-studio";
+
+export type NeoGlassVisualOption = {
+  id: NeoGlassVisualVariant;
+  label: string;
+  summary: string;
 };
 
 export type NeoGlassPreviewDropRail = {
@@ -46,4 +52,5 @@ export type NeoGlassPreviewData = {
   cinematicProduct: NeoGlassPreviewProduct;
   whatsappUrl: string;
   catalogUrl: string;
+  visualOptions: NeoGlassVisualOption[];
 };

@@ -39,6 +39,36 @@ body:has(.neoglass-preview) #main-content {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
+.neoglass-preview[data-visual-variant="editorial-industrial"] {
+  --neo-bg: #0c1117;
+  --neo-panel: rgba(24, 31, 39, 0.88);
+  --neo-panel-strong: rgba(14, 20, 27, 0.96);
+  --neo-border: rgba(226, 232, 240, 0.18);
+  --neo-border-hot: rgba(245, 158, 11, 0.34);
+  --neo-cyan: #fbbf24;
+  --neo-blue: #e2e8f0;
+  --neo-violet: #94a3b8;
+  --neo-pink: #f59e0b;
+  --neo-green: #a7f3d0;
+  --neo-amber: #f59e0b;
+  background: linear-gradient(135deg, #10151b, #070a0e);
+}
+
+.neoglass-preview[data-visual-variant="anime-studio"] {
+  --neo-bg: #0b0617;
+  --neo-panel: rgba(31, 18, 54, 0.78);
+  --neo-panel-strong: rgba(20, 10, 37, 0.94);
+  --neo-border: rgba(216, 180, 254, 0.2);
+  --neo-border-hot: rgba(251, 113, 133, 0.38);
+  --neo-cyan: #c4b5fd;
+  --neo-blue: #93c5fd;
+  --neo-violet: #e879f9;
+  --neo-pink: #fb7185;
+  --neo-green: #86efac;
+  --neo-amber: #fcd34d;
+  background: linear-gradient(135deg, #140b24, #070610);
+}
+
 .neo-ambient {
   position: fixed;
   inset: 0;
@@ -50,6 +80,52 @@ body:has(.neoglass-preview) #main-content {
     radial-gradient(760px 520px at 70% 78%, rgba(134, 239, 172, 0.08), transparent 66%);
   filter: saturate(1.1);
   animation: neoDrift 14s ease-in-out infinite alternate;
+}
+
+.neo-variant-switcher {
+  display: grid;
+  gap: 18px;
+  padding: 28px 0 6px;
+}
+
+.neo-variant-copy {
+  max-width: 720px;
+  margin: -8px 0 0;
+  color: var(--neo-muted);
+}
+
+.neo-variant-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.neo-variant-option {
+  display: grid;
+  gap: 7px;
+  min-height: 76px;
+  border: 1px solid var(--neo-border);
+  border-radius: 10px;
+  padding: 14px;
+  background: var(--neo-panel);
+  color: var(--neo-text);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.neo-variant-option:hover,
+.neo-variant-option:focus-visible,
+.neo-variant-option.is-active {
+  border-color: var(--neo-cyan);
+  background: color-mix(in srgb, var(--neo-cyan) 12%, var(--neo-panel));
+  outline: none;
+  transform: translateY(-2px);
+}
+
+.neo-variant-option small {
+  color: var(--neo-muted);
+  line-height: 1.4;
 }
 
 .neo-header {
@@ -1183,7 +1259,8 @@ body:has(.neoglass-preview) #main-content {
 
   .neo-config-steps,
   .neo-command-grid,
-  .neo-ops-grid {
+  .neo-ops-grid,
+  .neo-variant-options {
     grid-template-columns: 1fr;
   }
 
@@ -1204,7 +1281,8 @@ body:has(.neoglass-preview) #main-content {
   }
 
   .neo-btn,
-  .neo-nav a {
+  .neo-nav a,
+  .neo-variant-option {
     transition: none;
   }
 }

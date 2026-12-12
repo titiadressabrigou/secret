@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T07:42:09.184Z",
+  "generatedAt": "2026-12-12T00:48:08.127Z",
   "ok": true,
   "headers": [
     {
@@ -135,6 +135,16 @@
       "mutates": false
     },
     {
+      "file": "app/api/admin/content/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
+      "file": "app/api/admin/content/[id]/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
       "file": "app/api/admin/coupons/route.ts",
       "protected": true,
       "mutates": true
@@ -201,6 +211,16 @@
     },
     {
       "file": "app/api/admin/logout/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
+      "file": "app/api/admin/market-intelligence/dry-run/route.ts",
+      "protected": true,
+      "mutates": true
+    },
+    {
+      "file": "app/api/admin/market-intelligence/runs/route.ts",
       "protected": true,
       "mutates": true
     },
@@ -478,6 +498,31 @@
       "hasRateLimit": false
     },
     {
+      "file": "app/api/admin/content/route.ts",
+      "sensitive": true,
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "readsBody": true,
+      "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": false
+    },
+    {
+      "file": "app/api/admin/content/[id]/route.ts",
+      "sensitive": true,
+      "methods": [
+        "POST"
+      ],
+      "readsBody": true,
+      "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": false
+    },
+    {
       "file": "app/api/admin/coupons/route.ts",
       "sensitive": true,
       "methods": [
@@ -650,6 +695,31 @@
       "protectedAdmin": true,
       "hasValidation": true,
       "hasRateLimit": false
+    },
+    {
+      "file": "app/api/admin/market-intelligence/dry-run/route.ts",
+      "sensitive": true,
+      "methods": [
+        "POST"
+      ],
+      "readsBody": true,
+      "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": true
+    },
+    {
+      "file": "app/api/admin/market-intelligence/runs/route.ts",
+      "sensitive": true,
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "readsBody": true,
+      "readsQuery": false,
+      "protectedAdmin": true,
+      "hasValidation": true,
+      "hasRateLimit": true
     },
     {
       "file": "app/api/admin/meta/route.ts",

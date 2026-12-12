@@ -8,6 +8,8 @@ import { getCatalogSnapshot } from "@/lib/catalog-repository";
 import { getProductUrl } from "@/lib/catalog";
 import { getSiteUrl } from "@/lib/env";
 import { formatCurrency } from "@/lib/utils";
+import { filterCatalogForParams } from "@/lib/catalog-server-filter";
+import { getCatalogPayloadRevision } from "@/lib/catalog-payload";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 300;
@@ -18,9 +20,12 @@ export const metadata: Metadata = {
   alternates: { canonical: `${getSiteUrl()}/busca` },
 };
 
-export default async function BuscaPage() {
+export default async function BuscaPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const catalog = await getCatalogSnapshot();
-  const initialProducts = toCatalogClientProducts(catalog.slice(0, CATALOG_INITIAL_PRODUCT_COUNT));
+  const rawSearchParams = await searchParams;
+  const params = new URLSearchParams();
+  Object.entries(rawSearchParams || {}).forEach(([key, value]) => params.set(key, Array.isArray(value) ? value[0] || "" : value || ""));
+  const initialProducts = toCatalogClientProducts(filterCatalogForParams(catalog, params, CATALOG_INITIAL_PRODUCT_COUNT).items);
   const searchEntries = catalog.map((product) => ({
     id: product.id,
     name: product.name,
@@ -78,7 +83,7 @@ export default async function BuscaPage() {
       </section>
 
       <section className="mt-8">
-        <CatalogExplorerLoader initialProducts={initialProducts} expectedTotal={catalog.length} basePath="/busca" initialOrder="Destaques" />
+        <CatalogExplorerLoader initialProducts={initialProducts} expectedTotal={catalog.length} expectedRevision={getCatalogPayloadRevision(catalog)} basePath="/busca" initialOrder="Destaques" />
       </section>
     </main>
   );

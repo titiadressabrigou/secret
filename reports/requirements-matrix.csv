@@ -1,0 +1,16 @@
+requirement,status,evidence,next_gate,owner
+G0-reconciliation,PARTIAL,reports/release-evidence.json; RELATORIO-EXECUCAO-MARKETPLACE.md,confirm Vercel project and Supabase production target,engineering
+G1-foundation,PARTIAL,prisma schema; migrations; local gates,backup restore and remote RLS proof,engineering
+G2-market-intelligence,NOT_STARTED,docs/adr/market-pricing.md,implement dry-run domain and evidence import,engineering
+G3-project-studio,PARTIAL,app/admin/projects; app/admin/importacoes; app/admin/licencas,homologate private storage and pilot conversion,engineering
+G4-neo-anime-storefront,PARTIAL,existing storefront motion and design tokens,baseline screenshots and responsive regression,design-engineering
+G5-ai-inbox-whatsapp,BLOCKED_EXTERNAL,src/lib/inbox; src/lib/ai-chat; webhook adapter,Meta coexistence and AI credentials in sandbox,integrations
+G6-content-seo-analytics,PARTIAL,SEO routes and analytics adapters,real analytics/Search Console/Merchant validation,marketing-engineering
+pricing-pro,PARTIAL,src/lib/pricing; admin pricing batches,approve safe batch without below-floor publication,commerce
+catalog-integrity,PARTIAL,reports/marketplace-catalog-integrity-report.json,resolve remaining catalog and price-floor findings,catalog
+commercial-models,NOT_STARTED,no external model evidence stored,license-aware research and dedupe pilot,catalog
+payments,PARTIAL,existing gateway adapters; no live credential proof,provider sandbox reconciliation,payments
+inventory-production,PARTIAL,src/lib/inventory; src/lib/production,remote persistence and printer-capacity proof,operations
+security-lgpd,PARTIAL,security scripts and RLS migrations,restore/RLS/secret scan evidence on homologation,security
+performance-accessibility,PARTIAL,local build and image gates,Lighthouse/axe/Playwright evidence at required viewports,frontend
+deploy,BLOCKED_EXTERNAL,public SHA mismatch and Vercel 403,authenticated READY preview and release endpoint match,release

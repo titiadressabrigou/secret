@@ -5,6 +5,8 @@ import { CATALOG_INITIAL_PRODUCT_COUNT, toCatalogClientProducts } from "@/lib/ca
 import { getCatalogSnapshot } from "@/lib/catalog-repository";
 import { getSiteUrl } from "@/lib/env";
 import { CatalogDirectories } from "@/components/catalog-directories";
+import { filterCatalogForParams } from "@/lib/catalog-server-filter";
+import { getCatalogPayloadRevision } from "@/lib/catalog-payload";
 
 export const metadata: Metadata = {
   title: "Catálogo MDH 3D",
@@ -12,11 +14,14 @@ export const metadata: Metadata = {
   alternates: { canonical: "/catalogo" },
 };
 export const revalidate = 300;
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
-export default async function CatalogPage() {
+export default async function CatalogPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const catalog = await getCatalogSnapshot();
-  const initialProducts = toCatalogClientProducts(catalog.slice(0, CATALOG_INITIAL_PRODUCT_COUNT));
+  const rawSearchParams = await searchParams;
+  const params = new URLSearchParams();
+  Object.entries(rawSearchParams || {}).forEach(([key, value]) => params.set(key, Array.isArray(value) ? value[0] || "" : value || ""));
+  const initialProducts = toCatalogClientProducts(filterCatalogForParams(catalog, params, CATALOG_INITIAL_PRODUCT_COUNT).items);
   const siteUrl = getSiteUrl();
   const breadcrumb = {
     "@context": "https://schema.org", "@type": "BreadcrumbList",
@@ -44,7 +49,7 @@ export default async function CatalogPage() {
         ))}
       </section>
       <CatalogDirectories products={catalog} />
-      <CatalogExplorerLoader initialProducts={initialProducts} expectedTotal={catalog.length} initialOrder="Destaques" prioritizeInitialImages />
+      <CatalogExplorerLoader initialProducts={initialProducts} expectedTotal={catalog.length} expectedRevision={getCatalogPayloadRevision(catalog)} initialOrder="Destaques" prioritizeInitialImages />
     </div>
   );
 }

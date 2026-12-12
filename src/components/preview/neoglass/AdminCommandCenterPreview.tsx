@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Database, Factory, Gauge, Globe2, RefreshCw, ShieldCheck, Store, WandSparkles } from "lucide-react";
+import { CheckCircle2, Database, Factory, Gauge, Globe2, RefreshCw, ShieldCheck, Store } from "lucide-react";
 import type { NeoGlassPreviewMetrics } from "@/src/components/preview/neoglass/types";
 
 export function AdminCommandCenterPreview({ metrics }: { metrics: NeoGlassPreviewMetrics }) {
@@ -10,7 +10,8 @@ export function AdminCommandCenterPreview({ metrics }: { metrics: NeoGlassPrevie
     { label: "Meta feed", value: metrics.metaFeedValid, detail: "válidos", icon: Globe2 },
     { label: "Google feed", value: metrics.googleFeedItems, detail: "itens", icon: Gauge },
     { label: "Ignorados Meta", value: metrics.metaFeedSkipped, detail: "produtos", icon: ShieldCheck },
-    { label: "Descrições genéricas", value: metrics.genericDescriptions, detail: "neutralizadas", icon: WandSparkles },
+    { label: "Mídia validada", value: metrics.validatedMedia, detail: "itens", icon: ShieldCheck },
+    { label: "Pronta entrega", value: metrics.readyToShip, detail: "itens", icon: Factory },
   ];
 
   const ops = [
@@ -22,13 +23,13 @@ export function AdminCommandCenterPreview({ metrics }: { metrics: NeoGlassPrevie
   ];
 
   const channels = [
-    ["Site", "Ativo", `${metrics.activeProducts} produtos`],
-    ["Google Merchant", "Ativo", `${metrics.googleFeedItems} itens`],
-    ["Meta Catalog", "Ativo", `${metrics.metaFeedValid} válidos`],
-    ["Facebook Marketplace Package", "Preparado", "pacote visual"],
-    ["Mercado Livre dry-run", "Simulação", "sem credencial real"],
-    ["Shopee dry-run", "Simulação", "sem credencial real"],
-    ["WhatsApp", "Ativo", "5521974137662"],
+    ["Site", "Dados locais", `${metrics.activeProducts} produtos`],
+    ["Google Merchant", "Feed local", `${metrics.googleFeedItems} itens`],
+    ["Meta Catalog", "Feed local", `${metrics.metaFeedValid} válidos`],
+    ["Facebook Marketplace", "Não publicado", "sem conexão externa"],
+    ["Mercado Livre", "Não conectado", "sem credencial real"],
+    ["Shopee", "Não conectado", "sem credencial real"],
+    ["WhatsApp", "Link público", "5521974137662"],
   ];
 
   return (
@@ -38,7 +39,7 @@ export function AdminCommandCenterPreview({ metrics }: { metrics: NeoGlassPrevie
           <Factory aria-hidden="true" />
           Admin Command Center
         </p>
-        <h2>Score Commerce OS {metrics.scoreLabel} em modo preview.</h2>
+        <h2>Métricas verificáveis do catálogo em modo preview.</h2>
       </div>
 
       <div className="neo-command-grid">

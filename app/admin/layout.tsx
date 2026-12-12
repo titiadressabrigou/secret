@@ -25,6 +25,7 @@ const adminLinkGroups = [
       ["/admin/knowledge", "Base do MDH-01"],
       ["/admin/pricing", "Pricing PRO"],
       ["/admin/market-intelligence", "Radar de mercado"],
+      ["/admin/content", "Content Studio"],
       ["/admin/inbox", "Inbox"],
       ["/admin/reviews", "Avaliações"],
       ["/admin/support", "Suporte"],

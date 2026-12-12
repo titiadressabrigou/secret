@@ -20,8 +20,10 @@ test.describe("Preview NeoGlass Commerce OS 2026", () => {
     await expect(page.getByTestId("neoglass-drops")).toContainText("STLFLIX");
     await expect(page.getByTestId("neoglass-cinematic-product")).toContainText("Product detail simulation");
     await expect(page.getByTestId("neoglass-configurator")).toContainText("3D Lab Configurator");
-    await expect(page.getByTestId("neoglass-admin-command")).toContainText("Score Commerce OS");
-    await expect(page.getByTestId("neoglass-admin-command")).toContainText("100/100/100");
+    await expect(page.getByTestId("neoglass-admin-command")).toContainText("Métricas verificáveis");
+    await expect(page.getByRole("tab", { name: /Neo Glass/ })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /Editorial Industrial/ })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /Anime Studio/ })).toBeVisible();
     await expect(page.getByTestId("neoglass-mobile-preview")).toContainText("Carrinho");
     await expect(page.getByTestId("neoglass-comparison")).toContainText("Antes/depois");
 
