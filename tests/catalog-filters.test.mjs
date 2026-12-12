@@ -3,7 +3,7 @@ import test from 'node:test';
 import { createProjectRequire } from '../scripts/catalog/ts-runtime.mjs';
 
 const require = createProjectRequire();
-const { publicCatalog, isPublicCatalogProduct } = require('@/lib/public-catalog');
+const { publicCatalog, isPublicCatalogProduct, serializePublicProduct } = require('@/lib/public-catalog');
 const { toCatalogClientProducts } = require('@/lib/catalog-client-product');
 const { getProductVisual } = require('@/lib/product-visuals');
 const { getProductSearchScore } = require('@/lib/catalog-content');
@@ -41,6 +41,13 @@ test('os 538 elegíveis mantêm IDs, procedência, preço, visual e pesquisa ap�
     assert.equal(client.pricePix, product.pricePix, product.id);
     assert.equal(getProductVisual(client).kind, getProductVisual(product).kind, product.id);
     assert.equal('baseCost' in client, false);
+    for (const internalField of ['marketplaceSuggested', 'estimatedUnitCost', 'estimatedUnitProfit', 'pricingNarrative', 'marketBenchmark', 'costingUpdatedAt', 'profitTargetPercent', 'csvMeta', 'makerWorldMeta']) {
+      assert.equal(internalField in client, false, `${product.id}: ${internalField} must not cross the storefront client boundary`);
+    }
+    const publicPayload = serializePublicProduct(product);
+    for (const internalField of ['baseCost', 'marketplaceSuggested', 'estimatedUnitCost', 'estimatedUnitProfit', 'pricingNarrative', 'marketBenchmark', 'costingUpdatedAt', 'profitTargetPercent', 'csvMeta', 'makerWorldMeta']) {
+      assert.equal(internalField in publicPayload, false, `${product.id}: ${internalField} must not appear in public product JSON`);
+    }
     for (const query of ['chaveiro', 'organizador', product.name]) assert.equal(getProductSearchScore(client, query), getProductSearchScore(product, query), `${product.id}: ${query}`);
   });
 });

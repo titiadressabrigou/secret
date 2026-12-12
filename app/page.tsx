@@ -242,7 +242,7 @@ export default async function HomePage() {
         <article><Clock3 size={23} /><div><h2>Prazo explicado</h2><p>Produção e entrega são etapas diferentes.</p></div></article>
         <article><MessageCircleMore size={23} /><div><h2>Uma conversa resolve</h2><p><a href={whatsappHref("Olá! Preciso de ajuda para escolher uma peça na MDH 3D.")}>Fale com a equipe antes de escolher →</a></p></div></article>
       </section>
-      <HomeCategoriesShowcase catalogCount={publicStats.activeProductCount} />
+      <HomeCategoriesShowcase products={catalog} />
       <ProductRail id="mais-pedidos" kicker="Escolhidos para o seu dia" title="Detalhes que fazem diferença." description="Conheça as peças, compare os tamanhos e escolha o acabamento que combina com você." href="/catalogo" products={featured} siteUrl={siteUrl} />
       <section className="experience-container py-8" id="sob-medida">
         <div className="experience-custom">

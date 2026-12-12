@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { MessageCircleMore } from 'lucide-react';
-import type { Product } from '@/lib/catalog';
 import { useCustomerSession } from '@/lib/customer-session-client';
 import { getMemberKey, saveQuote } from '@/lib/member-store';
 import type { PublicProductPayload } from '@/lib/public-catalog';
@@ -10,9 +9,9 @@ import { formatCurrency } from '@/lib/utils';
 import { whatsappMessage, whatsappNumber } from '@/lib/constants';
 
 type Props = {
-  initialProduct?: Product;
-  product?: Product;
-  products?: Product[];
+  initialProduct?: PublicProductPayload;
+  product?: PublicProductPayload;
+  products?: PublicProductPayload[];
   title?: string;
   description?: string;
 };

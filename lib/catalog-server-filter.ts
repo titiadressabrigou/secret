@@ -27,8 +27,10 @@ export function filterCatalogForParams(products: Product[], params: URLSearchPar
   const minPrice = parseCatalogPrice(params.get("min") || params.get("minPrice"));
   const maxPrice = parseCatalogPrice(params.get("max") || params.get("maxPrice"));
   const custom = params.get("custom") === "1";
+  const favoriteIds = (params.get("favorites") || "").split(",").map((value) => value.trim()).filter(Boolean).slice(0, 200);
+  const hasFavoriteFilter = params.has("favorites");
   const requestedPage = Number(params.get("page") || 1);
-  const page = Number.isFinite(requestedPage) ? Math.max(1, Math.floor(requestedPage)) : 1;
+  const requestedSafePage = Number.isFinite(requestedPage) ? Math.max(1, Math.floor(requestedPage)) : 1;
 
   const matched = products
     .map((product) => ({ product, score: term ? getProductSearchScore(product, term) : 1 }))
@@ -43,6 +45,7 @@ export function filterCatalogForParams(products: Product[], params: URLSearchPar
       (minPrice === undefined || product.pricePix >= minPrice) &&
       (maxPrice === undefined || product.pricePix <= maxPrice) &&
       (!custom || product.customizable) &&
+      (!hasFavoriteFilter || favoriteIds.includes(product.id)) &&
       (mode === "all" || (mode === "real" ? isProductRealPhoto(product) : isProductVisualVerified(product)))
     );
 
@@ -57,6 +60,8 @@ export function filterCatalogForParams(products: Product[], params: URLSearchPar
   });
 
   const safeLimit = Math.min(Math.max(Math.floor(limit), 1), 100);
+  const totalPages = Math.max(1, Math.ceil(matched.length / CATALOG_PAGE_SIZE));
+  const page = Math.min(requestedSafePage, totalPages);
   const offset = (page - 1) * CATALOG_PAGE_SIZE;
   return {
     items: matched.slice(offset, offset + safeLimit).map(({ product }) => product),

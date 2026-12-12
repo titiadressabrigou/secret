@@ -16,6 +16,7 @@ import {
 import { getSiteUrl } from "@/lib/env";
 import { isProductVisualVerified } from "@/lib/product-visuals";
 import { formatCurrency } from "@/lib/utils";
+import { toCatalogClientProducts } from "@/lib/catalog-client-product";
 
 export const dynamicParams = false;
 export const revalidate = 300;
@@ -185,7 +186,7 @@ export default async function CategoryLandingPage({
             A categoria abre com itens que ajudam a explicar melhor preco, prova visual e valor percebido para este tipo de compra.
           </p>
         </div>
-        <CatalogGrid products={showcase} prioritizeFirstImages={false} />
+        <CatalogGrid products={toCatalogClientProducts(showcase)} prioritizeFirstImages={false} />
       </section>
 
       <section className="mt-12">
@@ -196,7 +197,7 @@ export default async function CategoryLandingPage({
             Esta pagina resolve indexacao e compartilhamento. O explorador abaixo resolve comparacao fina sem perder o contexto comercial.
           </p>
         </div>
-        <CatalogExplorer products={products} basePath={`/catalogo/categoria/${config.slug}`} initialVisualMode="all" />
+        <CatalogExplorer products={toCatalogClientProducts(products)} basePath={`/catalogo/categoria/${config.slug}`} initialVisualMode="all" />
       </section>
 
       <div className="mt-14">

@@ -4,6 +4,7 @@ import type { Product } from "@/lib/catalog";
 import { getProductUrl } from "@/lib/product-routing";
 import { getCatalogSnapshot } from "@/lib/catalog-repository";
 import { isProductVisualVerified } from "@/lib/product-visuals";
+import { toCatalogClientProducts } from "@/lib/catalog-client-product";
 
 function scoreRelatedProduct(base: Product, candidate: Product) {
   let score = 0;
@@ -36,7 +37,7 @@ export async function ProductRelatedShelf({ product }: { product: Product }) {
           <p className="text-xs uppercase tracking-[0.2em] text-cyan-100/75">Venda complementar</p>
           <h2 className="mt-3 text-3xl font-black text-white">Quem olha este item costuma comparar com estas opções.</h2>
           <p className="mt-4 text-sm leading-7 text-white/68">
-            Use essa prateleira para aumentar ticket, sugerir uma peça parecida ou oferecer uma alternativa mais visual, mais funcional ou mais presenteável.
+            Compare alternativas próximas por categoria, material e uso antes de escolher.
           </p>
         </div>
         <Link href={getProductUrl(product)} className="btn-secondary">
@@ -44,7 +45,7 @@ export async function ProductRelatedShelf({ product }: { product: Product }) {
         </Link>
       </div>
 
-      <CatalogGrid products={related} prioritizeFirstImages={false} />
+      <CatalogGrid products={toCatalogClientProducts(related)} prioritizeFirstImages={false} />
     </section>
   );
 }

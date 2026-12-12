@@ -78,6 +78,7 @@ export function AnimePetEngine({ enabled = false, preview = false, settings: inp
   const [formFocused, setFormFocused] = useState(false);
   const [viewport, setViewport] = useState({ coarse: false });
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [documentVisible, setDocumentVisible] = useState(true);
   const [remoteSettings, setRemoteSettings] = useState<Partial<AnimePetAdminSettings>>({});
   const settings = useMemo(() => normalizeAnimePetAdminSettings({ ...DEFAULT_ANIME_PET_RUNTIME_SETTINGS, ...remoteSettings, ...inputSettings }), [inputSettings, remoteSettings]);
 
@@ -185,10 +186,13 @@ export function AnimePetEngine({ enabled = false, preview = false, settings: inp
   }, [allowed, positionPet, preferences.paused, preferences.size, preferences.speed, reducedMotion, selectedPetIds]);
 
   useEffect(() => {
-    if (!allowed || reducedMotion || preferences.paused || document.hidden) return;
-    let frame = 0;
+    if (!allowed || reducedMotion || preferences.paused) return;
+    let frame: number | null = null;
+    let active = true;
     let last = performance.now();
     const tick = (now: number) => {
+      frame = null;
+      if (!active || document.hidden) return;
       const delta = Math.min(48, now - last);
       last = now;
       const lane = laneRef.current;
@@ -247,15 +251,29 @@ export function AnimePetEngine({ enabled = false, preview = false, settings: inp
           }
         }
       }
+      schedule();
+    };
+    const schedule = () => {
+      if (!active || document.hidden || frame !== null) return;
       frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
     const onVisibility = () => {
-      if (document.hidden) cancelAnimationFrame(frame);
+      const visible = !document.hidden;
+      setDocumentVisible(visible);
+      if (!visible) {
+        if (frame !== null) cancelAnimationFrame(frame);
+        frame = null;
+        return;
+      }
+      last = performance.now();
+      schedule();
     };
     document.addEventListener("visibilitychange", onVisibility);
+    setDocumentVisible(!document.hidden);
+    schedule();
     return () => {
-      cancelAnimationFrame(frame);
+      active = false;
+      if (frame !== null) cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [allowed, emitState, positionPet, preferences.paused, preferences.size, reducedMotion]);
@@ -333,7 +351,7 @@ export function AnimePetEngine({ enabled = false, preview = false, settings: inp
   }
 
   return (
-    <div className="anime-pets-layer" data-testid="anime-pet-engine" data-preview={preview ? "true" : "false"} aria-label="Mascotes visuais opcionais da MDH3D">
+    <div className={`anime-pets-layer${preferences.paused ? " is-paused" : ""}${documentVisible ? "" : " is-background"}`} data-testid="anime-pet-engine" data-preview={preview ? "true" : "false"} data-paused={String(preferences.paused)} data-page-visible={String(documentVisible)} aria-label="Mascotes visuais opcionais da MDH3D">
       <div ref={laneRef} className="anime-pets-lane" data-pet-count={definitions.length}>
         {definitions.map((definition) => {
           if (!definition) return null;

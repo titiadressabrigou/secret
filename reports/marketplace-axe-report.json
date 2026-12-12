@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-10T15:10:53.718Z",
+  "generatedAt": "2026-12-12T19:30:42.323Z",
   "baseUrl": "http://127.0.0.1:3000",
   "results": [
     {
@@ -8,7 +8,7 @@
       "url": "http://127.0.0.1:3000/",
       "ok": true,
       "status": 200,
-      "bodyTextLength": 6697,
+      "bodyTextLength": 7317,
       "frameworkOverlay": false,
       "skipLink": {
         "exists": true,
@@ -26,7 +26,7 @@
       "url": "http://127.0.0.1:3000/catalogo",
       "ok": true,
       "status": 200,
-      "bodyTextLength": 4808,
+      "bodyTextLength": 6153,
       "frameworkOverlay": false,
       "skipLink": {
         "exists": true,
@@ -44,7 +44,7 @@
       "url": "http://127.0.0.1:3000/loja",
       "ok": true,
       "status": 200,
-      "bodyTextLength": 4808,
+      "bodyTextLength": 6153,
       "frameworkOverlay": false,
       "skipLink": {
         "exists": true,
@@ -62,7 +62,7 @@
       "url": "http://127.0.0.1:3000/catalogo/mdh-016-chaveiro-3d-personalizado-com-nome-ou-logo",
       "ok": true,
       "status": 200,
-      "bodyTextLength": 10470,
+      "bodyTextLength": 10263,
       "frameworkOverlay": false,
       "skipLink": {
         "exists": true,
@@ -80,7 +80,7 @@
       "url": "http://127.0.0.1:3000/checkout",
       "ok": true,
       "status": 200,
-      "bodyTextLength": 1054,
+      "bodyTextLength": 1048,
       "frameworkOverlay": false,
       "skipLink": {
         "exists": true,
@@ -98,7 +98,7 @@
       "url": "http://127.0.0.1:3000/jogue",
       "ok": true,
       "status": 200,
-      "bodyTextLength": 2211,
+      "bodyTextLength": 2205,
       "frameworkOverlay": false,
       "skipLink": {
         "exists": true,
@@ -116,7 +116,7 @@
       "url": "http://127.0.0.1:3000/",
       "ok": true,
       "status": 200,
-      "bodyTextLength": 6844,
+      "bodyTextLength": 7464,
       "frameworkOverlay": false,
       "skipLink": {
         "exists": true,
@@ -134,7 +134,7 @@
       "url": "http://127.0.0.1:3000/catalogo",
       "ok": true,
       "status": 200,
-      "bodyTextLength": 5358,
+      "bodyTextLength": 6849,
       "frameworkOverlay": false,
       "skipLink": {
         "exists": true,
@@ -152,7 +152,7 @@
       "url": "http://127.0.0.1:3000/loja",
       "ok": true,
       "status": 200,
-      "bodyTextLength": 5358,
+      "bodyTextLength": 6849,
       "frameworkOverlay": false,
       "skipLink": {
         "exists": true,
@@ -170,7 +170,7 @@
       "url": "http://127.0.0.1:3000/catalogo/mdh-016-chaveiro-3d-personalizado-com-nome-ou-logo",
       "ok": true,
       "status": 200,
-      "bodyTextLength": 10607,
+      "bodyTextLength": 10400,
       "frameworkOverlay": false,
       "skipLink": {
         "exists": true,
@@ -188,7 +188,7 @@
       "url": "http://127.0.0.1:3000/checkout",
       "ok": true,
       "status": 200,
-      "bodyTextLength": 1191,
+      "bodyTextLength": 1185,
       "frameworkOverlay": false,
       "skipLink": {
         "exists": true,
@@ -206,7 +206,7 @@
       "url": "http://127.0.0.1:3000/jogue",
       "ok": true,
       "status": 200,
-      "bodyTextLength": 2348,
+      "bodyTextLength": 2342,
       "frameworkOverlay": false,
       "skipLink": {
         "exists": true,

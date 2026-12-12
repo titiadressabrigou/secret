@@ -77,7 +77,7 @@ export type Product = {
   pricePixBeforeGlobalIncrease?: number;
   priceCardBeforeGlobalIncrease?: number;
   globalPriceIncreaseApplied?: number;
-  marketplaceSuggested: number;
+  marketplaceSuggested?: number;
   productionWindow: string;
   imageHint: string;
   image?: string;

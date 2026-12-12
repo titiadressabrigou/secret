@@ -59,9 +59,6 @@ const env = {
 };
 
 loadEnvFallbacks();
-if (!env.DATABASE_URL) {
-  env.DATABASE_URL = "postgresql://mdh3d:mdh3d@127.0.0.1:5432/mdh3d";
-}
 if (!env.DIRECT_URL && env.DATABASE_URL) {
   env.DIRECT_URL = env.DATABASE_URL;
 }
@@ -77,6 +74,16 @@ if (queryEnginePath && !env.PRISMA_QUERY_ENGINE_LIBRARY) {
 }
 
 const args = process.argv.slice(2);
+const command = args[0] || "";
+const requiresDatabase = new Set(["db", "migrate", "studio", "pull", "push", "status", "seed"]);
+if (requiresDatabase.has(command) && !env.DATABASE_URL) {
+  console.error(`DATABASE_URL não configurada; o comando Prisma '${command}' foi bloqueado para evitar apontar para um banco inventado.`);
+  process.exit(2);
+}
+if (!env.DATABASE_URL && ["generate", "validate"].includes(command)) {
+  env.DATABASE_URL = "postgresql://offline.invalid:5432/offline?schema=public";
+  env.DIRECT_URL = env.DIRECT_URL || env.DATABASE_URL;
+}
 const result = spawnSync(process.execPath, [prismaCli, ...args], {
   cwd,
   env,

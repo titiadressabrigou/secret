@@ -4,8 +4,6 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "prisma/config";
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
-const localDatabaseUrl = "postgresql://mdh3d:mdh3d@127.0.0.1:5432/mdh3d";
-
 function unquoteEnvValue(value: string) {
   return value.trim().replace(/^['"]|['"]$/g, "");
 }
@@ -28,14 +26,15 @@ function loadEnvFile(fileName: string) {
 loadEnvFile(".env.local");
 loadEnvFile(".env");
 
-process.env.DATABASE_URL ||= localDatabaseUrl;
-process.env.DIRECT_URL ||= process.env.DATABASE_URL;
+const configuredDatabaseUrl = process.env.DATABASE_URL?.trim();
+const configuredDirectUrl = process.env.DIRECT_URL?.trim();
+const offlineSchemaUrl = "postgresql://offline.invalid:5432/offline?schema=public";
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
   engine: "classic",
   datasource: {
-    url: process.env.DATABASE_URL,
-    directUrl: process.env.DIRECT_URL,
+    url: configuredDatabaseUrl || offlineSchemaUrl,
+    directUrl: configuredDirectUrl || offlineSchemaUrl,
   },
 });

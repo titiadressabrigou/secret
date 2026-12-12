@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, SlidersHorizontal } from "lucide-react";
 import { CatalogExplorerLoader } from "@/components/catalog-explorer-loader";
-import { CATALOG_INITIAL_PRODUCT_COUNT, toCatalogClientProducts } from "@/lib/catalog-client-product";
+import { toCatalogClientProducts } from "@/lib/catalog-client-product";
 import { StorefrontSearchBox } from "@/components/storefront-search-box";
 import { getCatalogSnapshot } from "@/lib/catalog-repository";
-import { getProductUrl } from "@/lib/catalog";
 import { getSiteUrl } from "@/lib/env";
 import { formatCurrency } from "@/lib/utils";
-import { filterCatalogForParams } from "@/lib/catalog-server-filter";
-import { getCatalogPayloadRevision } from "@/lib/catalog-payload";
+import { CATALOG_PAGE_SIZE, filterCatalogForParams } from "@/lib/catalog-server-filter";
+import { getCatalogGameIdentity } from "@/lib/catalog-filters";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 300;
@@ -25,15 +24,15 @@ export default async function BuscaPage({ searchParams }: { searchParams?: Promi
   const rawSearchParams = await searchParams;
   const params = new URLSearchParams();
   Object.entries(rawSearchParams || {}).forEach(([key, value]) => params.set(key, Array.isArray(value) ? value[0] || "" : value || ""));
-  const initialProducts = toCatalogClientProducts(filterCatalogForParams(catalog, params, CATALOG_INITIAL_PRODUCT_COUNT).items);
-  const searchEntries = catalog.map((product) => ({
-    id: product.id,
-    name: product.name,
-    category: product.category,
-    collection: product.collection,
-    tags: product.tags,
-    href: getProductUrl(product),
-  }));
+  const pageResult = filterCatalogForParams(catalog, params, CATALOG_PAGE_SIZE);
+  const initialProducts = toCatalogClientProducts(pageResult.items);
+  const filterOptions = {
+    categories: [...new Set(catalog.map((product) => product.category))].sort((left, right) => left.localeCompare(right, "pt-BR")),
+    universes: [...new Set(catalog.map((product) => getCatalogGameIdentity(product).universe).filter(Boolean))].sort(),
+    characters: [...new Set(catalog.flatMap((product) => getCatalogGameIdentity(product).characters))].sort(),
+    materials: [...new Set(catalog.map((product) => product.material).filter(Boolean))].sort(),
+    objectTypes: [...new Set(catalog.map((product) => product.objectType).filter((value): value is NonNullable<typeof value> => Boolean(value)))].sort(),
+  };
   const minPrice = catalog.length ? Math.min(...catalog.map((product) => product.pricePix)) : 0;
   const readyToShipCount = catalog.filter((product) => product.readyToShip).length;
   const customizableCount = catalog.filter((product) => product.customizable).length;
@@ -50,7 +49,6 @@ export default async function BuscaPage({ searchParams }: { searchParams?: Promi
             </p>
             <div className="mt-6 max-w-3xl">
               <StorefrontSearchBox
-                products={searchEntries}
                 actionPath="/busca"
                 placeholder="Busque por nome, uso, categoria, lote ou personalizacao..."
                 quickQueries={["chaveiro personalizado", "luminaria personalizada", "organizador de mesa", "brindes em lote"]}
@@ -83,7 +81,7 @@ export default async function BuscaPage({ searchParams }: { searchParams?: Promi
       </section>
 
       <section className="mt-8">
-        <CatalogExplorerLoader initialProducts={initialProducts} expectedTotal={catalog.length} expectedRevision={getCatalogPayloadRevision(catalog)} basePath="/busca" initialOrder="Destaques" />
+        <CatalogExplorerLoader initialProducts={initialProducts} totalResults={pageResult.total} page={pageResult.page} filterOptions={filterOptions} basePath="/busca" initialOrder="Destaques" />
       </section>
     </main>
   );

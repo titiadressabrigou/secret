@@ -13,7 +13,7 @@ const npxBin = process.platform === "win32" ? "npx.cmd" : "npx";
 
 const pages = [
   { key: "home", label: "home", path: "/", indexable: true },
-  { key: "category", label: "categoria", path: "/catalogo/categoria/geek-colecionaveis", indexable: true },
+  { key: "category", label: "colecao", path: "/setup-gamer", indexable: true },
   { key: "product", label: "produto", path: "/catalogo/mdh-016-chaveiro-3d-personalizado-com-nome-ou-logo", indexable: true },
   { key: "catalog", label: "catalogo", path: "/catalogo", indexable: true },
   { key: "checkout", label: "checkout", path: "/checkout", indexable: false, expectedRobots: "noindex" },

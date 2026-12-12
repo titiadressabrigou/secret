@@ -14,7 +14,7 @@ env:
 
 jobs:
   quality-gates:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -31,7 +31,7 @@ jobs:
       - run: npm run build
 
   smoke-prod:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: quality-gates
     # Only run against live production after a merge to main
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
@@ -46,8 +46,7 @@ jobs:
 
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Smoke test production URL (non-blocking)
+      - name: Smoke test production URL
         run: npm run test:smoke:prod
-        continue-on-error: true
         env:
           SMOKE_BASE_URL: "https://mdh3d.com.br"
