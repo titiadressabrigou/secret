@@ -332,3 +332,30 @@ Esta seção registra a implementação local desta rodada. A feature permanece 
 
 - Desligar `ANIME_PETS` remove o engine do storefront sem tocar catálogo ou banco.
 - Reverter o commit desta rodada remove UI, APIs, arte e migrations preparadas; migrations remotas não são desfeitas automaticamente porque não foram aplicadas.
+
+## Reconciliação Vercel/Supabase — 2026-12-11
+
+Esta é a evidência mais recente desta execução e substitui os bloqueios externos descritos nas seções históricas acima.
+
+### Vercel
+
+- Projeto confirmado: `mdh-3d-store` (`prj_2r7sVOUhfP3FQpNE5Aoocyg5pXDo`), Node `24.x`, target `production`.
+- O proprietário desativou `Require Verified Commits`, que estava cancelando os deployments antes do build.
+- Deployment publicado: `dpl_CRvDAUGg7jKAMmrmE3TCfwRxAdM3`, estado `READY`, commit `9e87a7d1626a5865f946e6a20e0e6457cd84ca40`.
+- `origin/main`, `HEAD` local e o metadata Git do deployment conferem no mesmo SHA.
+- Domínios verificados e apontados ao projeto: `www.mdh3d.com.br`, `mdh3d.com.br` (redirect 307 para `www`) e `mdh-3d-store.vercel.app`.
+- Smoke público: `/`, `/catalogo`, `/carrinho` e `/api/release` retornaram HTTP `200`; o release público retornou `9e87a7d1626a5865f946e6a20e0e6457cd84ca40`.
+
+### Supabase
+
+- Projeto confirmado: `jimhpbvmvhgkfrtprvfs` (`ACTIVE_HEALTHY`, `us-west-2`). O inventário contém dez tabelas públicas legadas, todas com RLS; as tabelas Prisma em PascalCase não existem nesse projeto.
+- Aplicada `harden_rls_policy_targets` (`20261212025413`): as políticas das tabelas públicas agora são restritas a `authenticated` e usam `auth.uid()` inicializado uma vez.
+- Criado o bucket privado `mdh-private-assets` (`public=false`) pela migration `mdh_storage_private_bucket` (`20261212025459`).
+- A migration completa de policies de `storage.objects` foi tentada e rejeitada pelo papel conectado por falta de ownership da tabela; RLS de `storage.objects` já estava habilitado. Não foi feita elevação de privilégio nem alteração destrutiva.
+- As migrations Prisma de catálogo, Project Studio, Smart Commerce, Market Intelligence, Content Studio e Anime Pets não foram enviadas a este Supabase porque seu schema não corresponde ao banco Prisma usado por `DATABASE_URL`; aplicá-las aqui quebraria as FKs e o runtime.
+
+### Estado final
+
+- Código publicado e produção estão alinhados pelo SHA de release.
+- Dados existentes não foram apagados, preços ativos não foram alterados e nenhum gateway, WhatsApp ou mensagem foi acionado.
+- Pendência externa isolada: o owner do Storage precisa aplicar as policies de `storage.objects` no painel SQL do projeto, caso uploads diretos autenticados pelo navegador sejam necessários; uploads server-side continuam protegidos pelo service role.
