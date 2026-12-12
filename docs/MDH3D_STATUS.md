@@ -281,3 +281,12 @@ Esta é a atualização após a implementação incremental. O código local foi
 - A suíte completa em servidor limpo passou: `94 passed`, `7 skipped`, `0 failed`; o preview NeoGlass também passou isoladamente após corrigir o teste para o contrato visual atual.
 - `npm run security:audit` passou sem achados críticos; `npm run security:scan-secrets` encontrou `0` achados atuais/introduzidos e `64` históricos herdados já documentados.
 - O próximo gate é revisar o diff, criar commit rastreável e, se autorizado pela política do repositório, enviar somente o código ao GitHub. Deploy/promote Vercel permanece bloqueado até autenticação e verificação de commits.
+
+## Pós-commit e reconciliação pública — 2026-12-11
+
+- Commit criado: `79e9fd0228e1184b38f2561b2ed576107c65f569` (`feat: implement mdh3d 4 smart commerce foundations`).
+- Push comprovado: `origin/main` aponta para o mesmo SHA local `79e9fd0`.
+- Runtime local comprovado após build: `GET http://localhost:3000/api/release` retornou HTTP `200` e o SHA exato `79e9fd0228e1184b38f2561b2ed576107c65f569`; `GET /catalogo?category=games` também retornou HTTP `200`.
+- Domínio público rechecado em `https://www.mdh3d.com.br/api/release`: HTTP `200`, release `2a143881e0167afee940be951073f965d52e3c24`; a produção ainda não está no commit novo.
+- Nenhuma promoção Vercel foi executada: o projeto/listagem continuam bloqueados por `403` e a CLI local permanece sem autenticação. Nenhuma migration Supabase, alteração de preço ativo, migração WhatsApp ou cobrança foi executada.
+- `reports/release-evidence.json` foi atualizado para separar o SHA commitado do SHA realmente observado no domínio público.
