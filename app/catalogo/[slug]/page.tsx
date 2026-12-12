@@ -24,14 +24,13 @@ import { ProductBundleSuggestion } from '@/components/product-bundle-suggestion'
 import { RecentlyViewedShelf } from '@/components/recently-viewed-shelf';
 import { PurchaseProtectionBanner } from '@/components/purchase-protection-banner';
 import { SafeBackgroundVideo } from '@/components/SafeBackgroundVideo';
-import { formatCurrency } from '@/lib/utils';
 import { whatsappMessage, whatsappNumber } from '@/lib/constants';
 import { Metadata } from 'next';
 import { getSiteUrl, isCardCheckoutConfigured } from '@/lib/env';
 import { getProductHighlights, getProductLongDescription } from '@/lib/catalog-content';
 import { resolveProductImage } from '@/lib/product-images';
 import { getProductUrl } from '@/lib/catalog';
-import { publicCatalog as catalog, publicFeaturedCatalog as featuredCatalog } from '@/lib/public-catalog';
+import { publicCatalog as catalog, publicFeaturedCatalog as featuredCatalog, serializePublicProduct } from '@/lib/public-catalog';
 import { getProductMarketplaceSignals, getStoreReputationSummary, getProductReviewSnippets } from '@/lib/marketplace-signals';
 import { validateProductMedia, isPublicSafe } from '@/lib/media-validation';
 import { getProductVisual } from '@/lib/product-visuals';
@@ -43,6 +42,7 @@ import {
   isOutOfStockProduct,
 } from '@/lib/product-availability';
 import { getLicensedVideoAsset } from '@/lib/video-assets';
+import { toCatalogClientProduct, toCatalogClientProducts } from '@/lib/catalog-client-product';
 
 export const revalidate = 300;
 export const dynamic = 'force-static';
@@ -118,6 +118,9 @@ export default async function ProductPage({
   if (!product) {
     notFound();
   }
+
+  const clientProduct = toCatalogClientProduct(product);
+  const publicProduct = serializePublicProduct(product);
 
   const siteUrl = getSiteUrl();
   const availabilityMode = getProductAvailabilityMode(product);
@@ -427,7 +430,7 @@ export default async function ProductPage({
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.78fr)]">
         <div className="space-y-6">
           <div className="mdh-pdp-gallery-shell p-3 md:p-4">
-            <ProductImageGallery product={product} />
+            <ProductImageGallery product={clientProduct} />
           </div>
           <PurchaseProtectionBanner summary={storeSummary} />
           <ProductModelPanel product={product} />
@@ -439,7 +442,7 @@ export default async function ProductPage({
             <span className="chip-nav">{product.subcategory}</span>
             <span className="chip-nav">{product.collection}</span>
             <span className="chip-nav">{availabilityLabel}</span>
-            <ProductVisualBadge product={product} />
+            <ProductVisualBadge product={clientProduct} />
           </div>
           <div className="mt-4">
             <ProductSocialProof
@@ -466,7 +469,7 @@ export default async function ProductPage({
 
           <div className="mt-6 grid gap-4 sm:grid-cols-[1.45fr_0.8fr]">
             <div className="rounded-[8px] border border-emerald-400/24 bg-[linear-gradient(135deg,rgba(16,185,129,0.18),rgba(2,6,23,0.56))] p-5 shadow-[0_24px_70px_rgba(16,185,129,0.10)]">
-              <ProductPriceStack product={product} label={priceLabel} showInstallments={cardCheckoutReady} />
+              <ProductPriceStack product={clientProduct} label={priceLabel} showInstallments={cardCheckoutReady} />
             </div>
             <div className="rounded-[8px] border border-white/12 bg-white/[0.055] p-5">
               <p className="text-sm text-white/55">Prazo</p>
@@ -530,20 +533,15 @@ export default async function ProductPage({
           ) : null}
 
           <div className="mt-6 rounded-[8px] border border-white/10 bg-black/20 p-4 text-sm leading-7 text-white/70">
-            <p className="text-xs uppercase tracking-[0.18em] text-white/45">Faixa comercial</p>
+            <p className="text-xs uppercase tracking-[0.18em] text-white/45">Preço e produção</p>
             <p className="mt-2 font-semibold text-white">
               {product.pricingMode === 'faixa-auditada' ? 'Preço confirmado para compra direta' : 'Estimativa inicial para produção sob medida'}
             </p>
-            <p className="mt-2">{product.pricingNarrative}</p>
-            {product.marketBenchmark ? (
-              <p className="mt-2 text-white/60">
-                Faixa observada no mercado para {product.marketBenchmark.label.toLowerCase()}: de {formatCurrency(product.marketBenchmark.min)} até cerca de {formatCurrency(product.marketBenchmark.premium)}.
-              </p>
-            ) : null}
+            <p className="mt-2">{product.pricingMode === 'faixa-auditada' ? 'Este é o valor vigente para a opção apresentada. Disponibilidade, personalização e frete são confirmados antes do pagamento.' : 'O valor é uma referência inicial. A equipe confirma preço e prazo após avaliar dimensões, material, acabamento e personalização.'}</p>
           </div>
 
           <div className="mt-6">
-            <ProductVisualNotice product={product} />
+            <ProductVisualNotice product={clientProduct} />
           </div>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -693,7 +691,7 @@ export default async function ProductPage({
       </section>
 
       <div className="mt-12">
-        <QuoteForm product={product} />
+        <QuoteForm product={publicProduct} />
       </div>
 
       <div className="mt-12">
@@ -702,10 +700,10 @@ export default async function ProductPage({
 
       {!requiresCommercialReview ? <div className="mt-12">
         <ProductBundleSuggestion
-          currentProduct={product}
-          relatedProducts={catalog
+          currentProduct={clientProduct}
+          relatedProducts={toCatalogClientProducts(catalog
             .filter((p) => (p.category === product.category || p.collection === product.collection) && p.id !== product.id && p.pricingMode === "faixa-auditada")
-            .slice(0, 3)}
+            .slice(0, 3))}
         />
       </div> : null}
 

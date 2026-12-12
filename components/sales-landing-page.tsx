@@ -14,6 +14,7 @@ import {
 } from "@/lib/sales-landings";
 import { isProductVisualVerified } from "@/lib/product-visuals";
 import { formatCurrency } from "@/lib/utils";
+import { toCatalogClientProducts } from "@/lib/catalog-client-product";
 
 const allLandingConfigs = Object.values(salesLandings);
 
@@ -200,7 +201,7 @@ export function SalesLandingPage({ landingKey }: { landingKey: SalesLandingKey }
               Antes da vitrine completa, entram alguns itens que ja representam melhor acabamento, valor percebido e conversa comercial.
             </p>
           </div>
-          <CatalogGrid products={highlights} />
+          <CatalogGrid products={toCatalogClientProducts(highlights)} />
         </section>
       ) : null}
 
@@ -265,7 +266,7 @@ export function SalesLandingPage({ landingKey }: { landingKey: SalesLandingKey }
         </div>
 
         <CatalogExplorer
-          products={catalog}
+          products={toCatalogClientProducts(matchingProducts)}
           initialQuery={config.initialQuery}
           initialCategory={config.initialCategory}
           initialCollection={config.initialCollection}

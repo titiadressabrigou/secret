@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+html[data-cookie-consent="accepted"] [data-cookie-consent-banner],
+html[data-cookie-consent="rejected"] [data-cookie-consent-banner] {
+  display: none;
+}
+
 /* ===== MDH VISUAL CONTRACT =====
    Tema base fixo da storefront:
    - hero e vitrines com video no fundo
@@ -2067,6 +2072,13 @@ select.field-base {
   filter: drop-shadow(0 14px 12px rgba(2, 8, 23, 0.34));
 }
 
+.anime-pets-layer.is-paused .anime-pet-art,
+.anime-pets-layer.is-paused .anime-pet-art-body,
+.anime-pets-layer.is-background .anime-pet-art,
+.anime-pets-layer.is-background .anime-pet-art-body {
+  animation-play-state: paused !important;
+}
+
 .anime-pets-settings-trigger,
 .anime-pets-reopen {
   position: absolute;
@@ -2249,6 +2261,7 @@ select.field-base {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .anime-pet-art,
   .anime-pet-art-body,
   .anime-pets-settings-trigger,
   .anime-pets-reopen {

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Clock3, Search } from "lucide-react";
+import { getProductUrl } from "@/lib/product-routing";
+import type { Product } from "@/lib/catalog";
 
 export type StorefrontSearchProduct = {
   id: string;
@@ -15,7 +17,6 @@ export type StorefrontSearchProduct = {
 };
 
 type StorefrontSearchBoxProps = {
-  products: StorefrontSearchProduct[];
   actionPath?: string;
   placeholder?: string;
   quickQueries?: string[];
@@ -55,13 +56,7 @@ function persistRecentSearch(term: string, current: string[]) {
   window.localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
 }
 
-function productMatchesQuery(product: StorefrontSearchProduct, query: string) {
-  const haystack = normalizeText([product.name, product.category, product.collection, ...product.tags].join(" "));
-  return haystack.includes(query);
-}
-
 export function StorefrontSearchBox({
-  products,
   actionPath = "/busca",
   placeholder = "Busque por chaveiro, suporte, luminaria ou lote...",
   quickQueries = [],
@@ -72,11 +67,44 @@ export function StorefrontSearchBox({
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [productSuggestions, setProductSuggestions] = useState<StorefrontSearchProduct[]>([]);
   const normalizedQuery = normalizeText(query);
 
   useEffect(() => {
     setRecentSearches(readRecentSearches());
   }, []);
+
+  useEffect(() => {
+    if (normalizedQuery.length < 2 || !open) {
+      setProductSuggestions([]);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/catalog/search?q=${encodeURIComponent(query.trim())}&limit=6`, { signal: controller.signal });
+        if (!response.ok) throw new Error("catalog_suggestion_failed");
+        const payload: unknown = await response.json();
+        const items = payload && typeof payload === "object" && "items" in payload && Array.isArray(payload.items)
+          ? payload.items as Pick<Product, "id" | "slug" | "name" | "category" | "collection">[]
+          : [];
+        setProductSuggestions(items.filter((item) => typeof item.id === "string" && typeof item.name === "string").map((item) => ({
+          id: item.id,
+          name: item.name,
+          category: item.category,
+          collection: item.collection,
+          tags: [],
+          href: getProductUrl(item),
+        })));
+      } catch {
+        if (!controller.signal.aborted) setProductSuggestions([]);
+      }
+    }, 280);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [normalizedQuery, open, query]);
 
   useEffect(() => {
     function handlePointer(event: MouseEvent) {
@@ -117,9 +145,7 @@ export function StorefrontSearchBox({
       });
     }
 
-    products
-      .filter((product) => productMatchesQuery(product, normalizedQuery))
-      .slice(0, 6)
+    productSuggestions
       .forEach((product) => {
         items.push({
           id: `product-${product.id}`,
@@ -131,7 +157,7 @@ export function StorefrontSearchBox({
       });
 
     return items.slice(0, 8);
-  }, [normalizedQuery, products, query, recentSearches]);
+  }, [normalizedQuery, productSuggestions, query, recentSearches]);
 
   function goToSearch(term: string) {
     const trimmed = term.trim();

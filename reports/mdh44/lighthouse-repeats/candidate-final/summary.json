@@ -1,0 +1,535 @@
+{
+  "generatedAt": "2026-12-12T19:34:47.747Z",
+  "baseUrl": "http://127.0.0.1:3000",
+  "runCount": 5,
+  "localOnly": true,
+  "runs": [
+    {
+      "index": 1,
+      "generatedAt": "2026-12-12T19:30:42.440Z",
+      "pages": [
+        {
+          "key": "home",
+          "finalUrl": "http://127.0.0.1:3000/",
+          "performance": 77,
+          "accessibility": 97,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcpMs": 5259.046400000001,
+          "cls": 0,
+          "tbtMs": 218.0000000000009
+        },
+        {
+          "key": "category",
+          "finalUrl": "http://127.0.0.1:3000/setup-gamer",
+          "performance": 76,
+          "accessibility": 96,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcpMs": 7757.4011500000015,
+          "cls": 0,
+          "tbtMs": 49
+        },
+        {
+          "key": "product",
+          "finalUrl": "http://127.0.0.1:3000/catalogo/mdh-016-chaveiro-3d-personalizado-com-nome-ou-logo",
+          "performance": 95,
+          "accessibility": 99,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcpMs": 2956.7749249999997,
+          "cls": 0,
+          "tbtMs": 50
+        },
+        {
+          "key": "catalog",
+          "finalUrl": "http://127.0.0.1:3000/catalogo",
+          "performance": 100,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 1213.8077,
+          "cls": 0,
+          "tbtMs": 25.5
+        },
+        {
+          "key": "checkout",
+          "finalUrl": "http://127.0.0.1:3000/checkout",
+          "performance": 89,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 54,
+          "lcpMs": 3667.7104999999992,
+          "cls": 0.06354334451942853,
+          "tbtMs": 84
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "generatedAt": "2026-12-12T19:31:31.915Z",
+      "pages": [
+        {
+          "key": "home",
+          "finalUrl": "http://127.0.0.1:3000/",
+          "performance": 81,
+          "accessibility": 97,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcpMs": 4960.964700000001,
+          "cls": 0,
+          "tbtMs": 86.5
+        },
+        {
+          "key": "category",
+          "finalUrl": "http://127.0.0.1:3000/setup-gamer",
+          "performance": 80,
+          "accessibility": 96,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcpMs": 5286.812099999999,
+          "cls": 0.001008938780335156,
+          "tbtMs": 42.5
+        },
+        {
+          "key": "product",
+          "finalUrl": "http://127.0.0.1:3000/catalogo/mdh-016-chaveiro-3d-personalizado-com-nome-ou-logo",
+          "performance": 99,
+          "accessibility": 99,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcpMs": 1885.3952,
+          "cls": 0,
+          "tbtMs": 52.00000000000023
+        },
+        {
+          "key": "catalog",
+          "finalUrl": "http://127.0.0.1:3000/catalogo",
+          "performance": 100,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 1210.0632999999998,
+          "cls": 0,
+          "tbtMs": 20.000000000000227
+        },
+        {
+          "key": "checkout",
+          "finalUrl": "http://127.0.0.1:3000/checkout",
+          "performance": 89,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 54,
+          "lcpMs": 3654.397499999999,
+          "cls": 0.06354334451942853,
+          "tbtMs": 79
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "generatedAt": "2026-12-12T19:32:21.080Z",
+      "pages": [
+        {
+          "key": "home",
+          "finalUrl": "http://127.0.0.1:3000/",
+          "performance": 100,
+          "accessibility": 97,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcpMs": 1210.2657,
+          "cls": 0,
+          "tbtMs": 33.5
+        },
+        {
+          "key": "category",
+          "finalUrl": "http://127.0.0.1:3000/setup-gamer",
+          "performance": 79,
+          "accessibility": 96,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcpMs": 5592.9516,
+          "cls": 0.001008938780335156,
+          "tbtMs": 47.5
+        },
+        {
+          "key": "product",
+          "finalUrl": "http://127.0.0.1:3000/catalogo/mdh-016-chaveiro-3d-personalizado-com-nome-ou-logo",
+          "performance": 99,
+          "accessibility": 99,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcpMs": 1883.9850999999999,
+          "cls": 0,
+          "tbtMs": 47.5
+        },
+        {
+          "key": "catalog",
+          "finalUrl": "http://127.0.0.1:3000/catalogo",
+          "performance": 100,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 1209.4364,
+          "cls": 0,
+          "tbtMs": 32.50000000000023
+        },
+        {
+          "key": "checkout",
+          "finalUrl": "http://127.0.0.1:3000/checkout",
+          "performance": 89,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 54,
+          "lcpMs": 3610.47,
+          "cls": 0.06354334451942853,
+          "tbtMs": 43
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "generatedAt": "2026-12-12T19:33:09.703Z",
+      "pages": [
+        {
+          "key": "home",
+          "finalUrl": "http://127.0.0.1:3000/",
+          "performance": 77,
+          "accessibility": 97,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcpMs": 5107.976399999998,
+          "cls": 0,
+          "tbtMs": 234.9999999999991
+        },
+        {
+          "key": "category",
+          "finalUrl": "http://127.0.0.1:3000/setup-gamer",
+          "performance": 76,
+          "accessibility": 96,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcpMs": 7751.822000000002,
+          "cls": 0,
+          "tbtMs": 44
+        },
+        {
+          "key": "product",
+          "finalUrl": "http://127.0.0.1:3000/catalogo/mdh-016-chaveiro-3d-personalizado-com-nome-ou-logo",
+          "performance": 99,
+          "accessibility": 99,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcpMs": 1883.9575000000002,
+          "cls": 0,
+          "tbtMs": 39.00000000000023
+        },
+        {
+          "key": "catalog",
+          "finalUrl": "http://127.0.0.1:3000/catalogo",
+          "performance": 100,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 1210.375,
+          "cls": 0,
+          "tbtMs": 20.5
+        },
+        {
+          "key": "checkout",
+          "finalUrl": "http://127.0.0.1:3000/checkout",
+          "performance": 89,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 54,
+          "lcpMs": 3621.671999999999,
+          "cls": 0.06354334451942853,
+          "tbtMs": 44
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "generatedAt": "2026-12-12T19:33:58.569Z",
+      "pages": [
+        {
+          "key": "home",
+          "finalUrl": "http://127.0.0.1:3000/",
+          "performance": 100,
+          "accessibility": 97,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcpMs": 1208.6729,
+          "cls": 0,
+          "tbtMs": 56.49999999999977
+        },
+        {
+          "key": "category",
+          "finalUrl": "http://127.0.0.1:3000/setup-gamer",
+          "performance": 100,
+          "accessibility": 96,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcpMs": 1210.6295,
+          "cls": 0.0030542083440914915,
+          "tbtMs": 30.5
+        },
+        {
+          "key": "product",
+          "finalUrl": "http://127.0.0.1:3000/catalogo/mdh-016-chaveiro-3d-personalizado-com-nome-ou-logo",
+          "performance": 92,
+          "accessibility": 99,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcpMs": 2957.585475,
+          "cls": 0,
+          "tbtMs": 197.21272500000032
+        },
+        {
+          "key": "catalog",
+          "finalUrl": "http://127.0.0.1:3000/catalogo",
+          "performance": 100,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 92,
+          "lcpMs": 1207.9741,
+          "cls": 0,
+          "tbtMs": 23
+        },
+        {
+          "key": "checkout",
+          "finalUrl": "http://127.0.0.1:3000/checkout",
+          "performance": 89,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 54,
+          "lcpMs": 3615.7355000000002,
+          "cls": 0.06354334451942853,
+          "tbtMs": 39
+        }
+      ]
+    }
+  ],
+  "metricsByRoute": {
+    "home": {
+      "performance": {
+        "median": 81,
+        "min": 77,
+        "max": 100,
+        "samples": 5
+      },
+      "accessibility": {
+        "median": 97,
+        "min": 97,
+        "max": 97,
+        "samples": 5
+      },
+      "bestPractices": {
+        "median": 100,
+        "min": 100,
+        "max": 100,
+        "samples": 5
+      },
+      "seo": {
+        "median": 100,
+        "min": 100,
+        "max": 100,
+        "samples": 5
+      },
+      "lcpMs": {
+        "median": 4960.964700000001,
+        "min": 1208.6729,
+        "max": 5259.046400000001,
+        "samples": 5
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "samples": 5
+      },
+      "tbtMs": {
+        "median": 86.5,
+        "min": 33.5,
+        "max": 234.9999999999991,
+        "samples": 5
+      }
+    },
+    "category": {
+      "performance": {
+        "median": 79,
+        "min": 76,
+        "max": 100,
+        "samples": 5
+      },
+      "accessibility": {
+        "median": 96,
+        "min": 96,
+        "max": 96,
+        "samples": 5
+      },
+      "bestPractices": {
+        "median": 100,
+        "min": 100,
+        "max": 100,
+        "samples": 5
+      },
+      "seo": {
+        "median": 100,
+        "min": 100,
+        "max": 100,
+        "samples": 5
+      },
+      "lcpMs": {
+        "median": 5592.9516,
+        "min": 1210.6295,
+        "max": 7757.4011500000015,
+        "samples": 5
+      },
+      "cls": {
+        "median": 0.001008938780335156,
+        "min": 0,
+        "max": 0.0030542083440914915,
+        "samples": 5
+      },
+      "tbtMs": {
+        "median": 44,
+        "min": 30.5,
+        "max": 49,
+        "samples": 5
+      }
+    },
+    "product": {
+      "performance": {
+        "median": 99,
+        "min": 92,
+        "max": 99,
+        "samples": 5
+      },
+      "accessibility": {
+        "median": 99,
+        "min": 99,
+        "max": 99,
+        "samples": 5
+      },
+      "bestPractices": {
+        "median": 100,
+        "min": 100,
+        "max": 100,
+        "samples": 5
+      },
+      "seo": {
+        "median": 100,
+        "min": 100,
+        "max": 100,
+        "samples": 5
+      },
+      "lcpMs": {
+        "median": 1885.3952,
+        "min": 1883.9575000000002,
+        "max": 2957.585475,
+        "samples": 5
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "samples": 5
+      },
+      "tbtMs": {
+        "median": 50,
+        "min": 39.00000000000023,
+        "max": 197.21272500000032,
+        "samples": 5
+      }
+    },
+    "catalog": {
+      "performance": {
+        "median": 100,
+        "min": 100,
+        "max": 100,
+        "samples": 5
+      },
+      "accessibility": {
+        "median": 100,
+        "min": 100,
+        "max": 100,
+        "samples": 5
+      },
+      "bestPractices": {
+        "median": 100,
+        "min": 100,
+        "max": 100,
+        "samples": 5
+      },
+      "seo": {
+        "median": 92,
+        "min": 92,
+        "max": 92,
+        "samples": 5
+      },
+      "lcpMs": {
+        "median": 1210.0632999999998,
+        "min": 1207.9741,
+        "max": 1213.8077,
+        "samples": 5
+      },
+      "cls": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "samples": 5
+      },
+      "tbtMs": {
+        "median": 23,
+        "min": 20.000000000000227,
+        "max": 32.50000000000023,
+        "samples": 5
+      }
+    },
+    "checkout": {
+      "performance": {
+        "median": 89,
+        "min": 89,
+        "max": 89,
+        "samples": 5
+      },
+      "accessibility": {
+        "median": 100,
+        "min": 100,
+        "max": 100,
+        "samples": 5
+      },
+      "bestPractices": {
+        "median": 100,
+        "min": 100,
+        "max": 100,
+        "samples": 5
+      },
+      "seo": {
+        "median": 54,
+        "min": 54,
+        "max": 54,
+        "samples": 5
+      },
+      "lcpMs": {
+        "median": 3621.671999999999,
+        "min": 3610.47,
+        "max": 3667.7104999999992,
+        "samples": 5
+      },
+      "cls": {
+        "median": 0.06354334451942853,
+        "min": 0.06354334451942853,
+        "max": 0.06354334451942853,
+        "samples": 5
+      },
+      "tbtMs": {
+        "median": 44,
+        "min": 39,
+        "max": 84,
+        "samples": 5
+      }
+    }
+  }
+}

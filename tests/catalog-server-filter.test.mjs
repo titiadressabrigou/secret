@@ -61,11 +61,28 @@ test("aplica busca e grupo no servidor antes de limitar o payload", () => {
 
 test("respeita a página compartilhada e mantém a ordem estável", () => {
   const products = Array.from({ length: 40 }, (_, index) => product({ id: `product-${String(index + 1).padStart(2, "0")}`, name: `Suporte ${String(index + 1).padStart(2, "0")}` }));
-  const result = filterCatalogForParams(products, new URLSearchParams("page=2&sort=Nome"), 36);
+  const result = filterCatalogForParams(products, new URLSearchParams("page=2&sort=Nome"), 18);
 
   assert.equal(result.total, 40);
   assert.equal(result.items[0].id, "product-19");
-  assert.equal(result.items.length, 22);
+  assert.equal(result.items.length, 18);
+});
+
+test("limita páginas ao último resultado e retorna somente o lote solicitado", () => {
+  const products = Array.from({ length: 40 }, (_, index) => product({ id: `product-${String(index + 1).padStart(2, "0")}`, name: `Suporte ${String(index + 1).padStart(2, "0")}` }));
+  const result = filterCatalogForParams(products, new URLSearchParams("page=99&sort=Nome"), 18);
+
+  assert.equal(result.page, 3);
+  assert.equal(result.items.length, 4);
+  assert.equal(result.items[0].id, "product-37");
+});
+
+test("aplica favoritos compartilhados antes de paginar", () => {
+  const products = Array.from({ length: 30 }, (_, index) => product({ id: `product-${String(index + 1).padStart(2, "0")}` }));
+  const result = filterCatalogForParams(products, new URLSearchParams("favorites=product-02,product-20"), 18);
+
+  assert.equal(result.total, 2);
+  assert.deepEqual(result.items.map((item) => item.id), ["product-02", "product-20"]);
 });
 
 test("filtra categorias comerciais usando o mesmo contrato do explorador", () => {

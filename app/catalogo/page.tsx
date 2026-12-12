@@ -1,12 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { CatalogExplorerLoader } from "@/components/catalog-explorer-loader";
-import { CATALOG_INITIAL_PRODUCT_COUNT, toCatalogClientProducts } from "@/lib/catalog-client-product";
+import { toCatalogClientProducts } from "@/lib/catalog-client-product";
 import { getCatalogSnapshot } from "@/lib/catalog-repository";
 import { getSiteUrl } from "@/lib/env";
 import { CatalogDirectories } from "@/components/catalog-directories";
-import { filterCatalogForParams } from "@/lib/catalog-server-filter";
-import { getCatalogPayloadRevision } from "@/lib/catalog-payload";
+import { CATALOG_PAGE_SIZE, filterCatalogForParams } from "@/lib/catalog-server-filter";
+import { getCatalogGameIdentity } from "@/lib/catalog-filters";
 
 export const metadata: Metadata = {
   title: "Catálogo MDH 3D",
@@ -21,7 +21,15 @@ export default async function CatalogPage({ searchParams }: { searchParams?: Pro
   const rawSearchParams = await searchParams;
   const params = new URLSearchParams();
   Object.entries(rawSearchParams || {}).forEach(([key, value]) => params.set(key, Array.isArray(value) ? value[0] || "" : value || ""));
-  const initialProducts = toCatalogClientProducts(filterCatalogForParams(catalog, params, CATALOG_INITIAL_PRODUCT_COUNT).items);
+  const pageResult = filterCatalogForParams(catalog, params, CATALOG_PAGE_SIZE);
+  const initialProducts = toCatalogClientProducts(pageResult.items);
+  const filterOptions = {
+    categories: [...new Set(catalog.map((product) => product.category))].sort((left, right) => left.localeCompare(right, "pt-BR")),
+    universes: [...new Set(catalog.map((product) => getCatalogGameIdentity(product).universe).filter(Boolean))].sort(),
+    characters: [...new Set(catalog.flatMap((product) => getCatalogGameIdentity(product).characters))].sort(),
+    materials: [...new Set(catalog.map((product) => product.material).filter(Boolean))].sort(),
+    objectTypes: [...new Set(catalog.map((product) => product.objectType).filter((value): value is NonNullable<typeof value> => Boolean(value)))].sort(),
+  };
   const siteUrl = getSiteUrl();
   const breadcrumb = {
     "@context": "https://schema.org", "@type": "BreadcrumbList",
@@ -55,7 +63,7 @@ export default async function CatalogPage({ searchParams }: { searchParams?: Pro
         ))}
       </section>
       <CatalogDirectories products={catalog} />
-      <CatalogExplorerLoader initialProducts={initialProducts} expectedTotal={catalog.length} expectedRevision={getCatalogPayloadRevision(catalog)} initialOrder="Destaques" prioritizeInitialImages />
+      <CatalogExplorerLoader initialProducts={initialProducts} totalResults={pageResult.total} page={pageResult.page} filterOptions={filterOptions} initialOrder="Destaques" prioritizeInitialImages />
     </div>
   );
 }

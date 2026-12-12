@@ -51,4 +51,50 @@ test.describe("Preview NeoGlass Commerce OS 2026", () => {
     const criticalErrors = consoleErrors.filter((entry) => !/favicon|Failed to load resource/i.test(entry));
     expect(criticalErrors).toEqual([]);
   });
+
+  test("pausa o movimento, respeita movimento reduzido e retoma após voltar à aba", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.localStorage.removeItem("mdh3d:anime-pets:preferences:v1");
+      window.localStorage.setItem("mdh_cookie_consent", "accepted");
+    });
+    await page.goto(`${BASE_URL}/preview/neoglass-2026`, { waitUntil: "domcontentloaded" });
+    const engine = page.getByTestId("anime-pet-engine");
+    const pet = engine.locator(".anime-pet-button").first();
+    const petArt = pet.locator(".anime-pet-art");
+    const petBody = pet.locator(".anime-pet-art-body");
+
+    await engine.getByRole("button", { name: /Configurar mascotes/ }).click();
+    await page.getByRole("button", { name: "Pausar" }).click();
+    await expect(engine).toHaveAttribute("data-paused", "true");
+    await expect.poll(() => petBody.evaluate((element) => getComputedStyle(element).animationPlayState)).toBe("paused");
+    await page.getByRole("button", { name: "Retomar" }).click();
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await pet.evaluate((element) => element.classList.add("anime-pet-state-sleep"));
+    await expect.poll(() => petArt.evaluate((element) => getComputedStyle(element).animationName)).toBe("none");
+
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.waitForTimeout(250);
+    await page.evaluate(() => {
+      let visible = true;
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => !visible });
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => visible ? "visible" : "hidden" });
+      (window as Window & { setTestVisibility?: (next: boolean) => void }).setTestVisibility = (next) => {
+        visible = next;
+        document.dispatchEvent(new Event("visibilitychange"));
+      };
+    });
+    const setVisibility = (visible: boolean) => page.evaluate((next) => {
+      (window as Window & { setTestVisibility?: (value: boolean) => void }).setTestVisibility?.(next);
+    }, visible);
+
+    await setVisibility(false);
+    await expect(engine).toHaveAttribute("data-page-visible", "false");
+    const positionWhileHidden = await pet.getAttribute("style");
+    await page.waitForTimeout(250);
+    await expect(pet).toHaveAttribute("style", positionWhileHidden || "");
+    await setVisibility(true);
+    await expect(engine).toHaveAttribute("data-page-visible", "true");
+    await expect.poll(() => pet.getAttribute("style")).not.toBe(positionWhileHidden);
+  });
 });

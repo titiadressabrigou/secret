@@ -38,7 +38,6 @@ export function toCatalogClientProduct(product: Product): Product {
     pricePix: product.pricePix,
     priceCard: product.priceCard,
     availabilityMode: product.availabilityMode,
-    marketplaceSuggested: product.marketplaceSuggested,
     productionWindow: product.productionWindow,
     imageHint: compactText(product.imageHint || product.name, 100),
     material: product.material,

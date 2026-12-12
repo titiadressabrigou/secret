@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowRight, Check, Copy, Heart, Search, ShoppingBag, X } from "lucide-react";
+import { Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { ArrowRight, Check, Copy, Eye, Heart, Search, ShoppingBag, X } from "lucide-react";
 import type { Product } from "@/lib/catalog";
 import { getProductUrl } from "@/lib/product-routing";
 import { getProductSearchScore } from "@/lib/catalog-content";
@@ -27,6 +27,16 @@ import { trackAddToCart, trackSelectItem } from "@/lib/analytics";
 
 type Props = {
   products: Product[];
+  totalResults?: number;
+  serverPage?: number;
+  serverPaginated?: boolean;
+  filterOptions?: {
+    categories: string[];
+    universes: string[];
+    characters: string[];
+    materials: string[];
+    objectTypes: NonNullable<Product["objectType"]>[];
+  };
   basePath?: string;
   initialQuery?: string;
   initialCategory?: string;
@@ -50,7 +60,7 @@ export function CatalogExplorer(props: Props) {
   return <Suspense fallback={<p role="status">Carregando filtros…</p>}><Explorer {...props} /></Suspense>;
 }
 
-function Explorer({ products, basePath = "/catalogo", ...defaults }: Props) {
+function Explorer({ products, totalResults, serverPage, serverPaginated = false, filterOptions, basePath = "/catalogo", ...defaults }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const searchKey = searchParams.toString();
@@ -59,6 +69,9 @@ function Explorer({ products, basePath = "/catalogo", ...defaults }: Props) {
   const [copied, setCopied] = useState(false);
   const [added, setAdded] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const quickViewCloseRef = useRef<HTMLButtonElement | null>(null);
+  const quickViewReturnFocusRef = useRef<HTMLElement | null>(null);
   const [query, setQuery] = useState(searchParams.get("q") ?? defaults.initialQuery ?? "");
   useEffect(() => { setQuery(searchParams.get("q") ?? defaults.initialQuery ?? ""); }, [searchParams, defaults.initialQuery]);
   useEffect(() => {
@@ -73,6 +86,22 @@ function Explorer({ products, basePath = "/catalogo", ...defaults }: Props) {
     const timer = window.setTimeout(() => setAdded(""), 2500);
     return () => window.clearTimeout(timer);
   }, [added]);
+  useEffect(() => {
+    if (!quickViewProduct) return;
+    quickViewReturnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    quickViewCloseRef.current?.focus();
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setQuickViewProduct(null);
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      quickViewReturnFocusRef.current?.focus();
+    };
+  }, [quickViewProduct]);
 
   const facets = readCatalogFacets(searchParams);
   const category = searchParams.get("category") ?? defaults.initialCategory ?? "Todas";
@@ -86,14 +115,14 @@ function Explorer({ products, basePath = "/catalogo", ...defaults }: Props) {
   const minPrice = parseCatalogPrice(searchParams.get("min") ?? searchParams.get("minPrice")) ?? defaults.initialPriceMin;
   const maxPrice = parseCatalogPrice(searchParams.get("max") ?? searchParams.get("maxPrice")) ?? defaults.initialPriceMax;
   const custom = searchParams.has("custom") ? searchParams.get("custom") === "1" : defaults.initialCustomizableOnly;
-  const categories = [...new Set(products.map((product) => product.category))];
-  const universes = [...new Set(products.map((product) => getCatalogGameIdentity(product).universe).filter(Boolean))].sort((left, right) => (CATALOG_UNIVERSE_LABELS[left] || left).localeCompare(CATALOG_UNIVERSE_LABELS[right] || right, "pt-BR"));
-  const characters = [...new Set(products.flatMap((product) => {
+  const categories = filterOptions?.categories ?? [...new Set(products.map((product) => product.category))];
+  const universes = filterOptions?.universes ?? [...new Set(products.map((product) => getCatalogGameIdentity(product).universe).filter(Boolean))].sort((left, right) => (CATALOG_UNIVERSE_LABELS[left] || left).localeCompare(CATALOG_UNIVERSE_LABELS[right] || right, "pt-BR"));
+  const characters = filterOptions?.characters ?? [...new Set(products.flatMap((product) => {
     const identity = getCatalogGameIdentity(product);
     return !facets.universe || facets.universe === identity.universe ? identity.characters : [];
   }))];
-  const materials = [...new Set(products.map((product) => product.material).filter(Boolean))];
-  const objectTypes = [...new Set(products.map((product) => product.objectType).filter((value): value is NonNullable<Product["objectType"]> => Boolean(value)))].sort((left, right) => (CATALOG_OBJECT_TYPE_LABELS[left] || left).localeCompare(CATALOG_OBJECT_TYPE_LABELS[right] || right, "pt-BR"));
+  const materials = filterOptions?.materials ?? [...new Set(products.map((product) => product.material).filter(Boolean))];
+  const objectTypes = filterOptions?.objectTypes ?? [...new Set(products.map((product) => product.objectType).filter((value): value is NonNullable<Product["objectType"]> => Boolean(value)))].sort((left, right) => (CATALOG_OBJECT_TYPE_LABELS[left] || left).localeCompare(CATALOG_OBJECT_TYPE_LABELS[right] || right, "pt-BR"));
   const filtered = useMemo(() => {
     const params = new URLSearchParams(searchKey);
     const activeFacets = readCatalogFacets(params);
@@ -108,7 +137,6 @@ function Explorer({ products, basePath = "/catalogo", ...defaults }: Props) {
       (minPrice === undefined || product.pricePix >= minPrice) &&
       (maxPrice === undefined || product.pricePix <= maxPrice) &&
       (!custom || product.customizable) &&
-      (params.get("favorites") !== "1" || favorites.includes(product.id)) &&
       (mode === "all" || (mode === "real" ? isProductRealPhoto(product) : isProductVisualVerified(product)))
     );
     matched.sort((left, right) => {
@@ -121,11 +149,12 @@ function Explorer({ products, basePath = "/catalogo", ...defaults }: Props) {
       return Number(right.product.featured) - Number(left.product.featured);
     });
     return matched.map(({ product }) => product);
-  }, [products, searchKey, term, category, collection, intent, material, availability, minPrice, maxPrice, custom, mode, favorites, sort]);
-  const totalPages = Math.max(1, Math.ceil(filtered.length / CATALOG_PAGE_SIZE));
-  const requestedPage = Number(searchParams.get("page") ?? defaults.initialPage ?? 1);
+  }, [products, searchKey, term, category, collection, intent, material, availability, minPrice, maxPrice, custom, mode, sort]);
+  const totalCount = serverPaginated ? totalResults ?? filtered.length : filtered.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / CATALOG_PAGE_SIZE));
+  const requestedPage = Number(searchParams.get("page") ?? serverPage ?? defaults.initialPage ?? 1);
   const page = Math.min(totalPages, Number.isFinite(requestedPage) ? Math.max(1, Math.floor(requestedPage)) : 1);
-  const visible = filtered.slice((page - 1) * CATALOG_PAGE_SIZE, page * CATALOG_PAGE_SIZE);
+  const visible = serverPaginated ? filtered : filtered.slice((page - 1) * CATALOG_PAGE_SIZE, page * CATALOG_PAGE_SIZE);
 
   function update(changes: Record<string, string | null>, paging = false) {
     const params = new URLSearchParams(searchKey);
@@ -138,6 +167,7 @@ function Explorer({ products, basePath = "/catalogo", ...defaults }: Props) {
     const next = favorites.includes(id) ? favorites.filter((value) => value !== id) : [...favorites, id];
     setFavorites(next);
     try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(next)); } catch {}
+    if (searchParams.has("favorites")) update({ favorites: next.length ? next.join(",") : "none" });
   }
   function productHref(product: Product) {
     const from = basePath + (searchKey ? "?" + searchKey : "");
@@ -147,7 +177,7 @@ function Explorer({ products, basePath = "/catalogo", ...defaults }: Props) {
   const categoryValue = category === "Todas" ? "" : category;
 
   return (
-    <div className="experience-catalog" data-catalog-results={filtered.length}>
+    <div className="experience-catalog" data-catalog-results={totalCount}>
       <form onSubmit={submitSearch} className="experience-search catalog-search mb-5"><Search size={18} aria-hidden="true" /><input aria-label="Buscar no catálogo" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Busque uma peça, personagem ou ideia" /><button type="submit" aria-label="Pesquisar"><ArrowRight size={18} /></button></form>
       <div className="mb-5 flex flex-wrap items-center gap-2" aria-label="Atalhos de faixa de preço">
         <span className="mr-1 text-xs font-semibold uppercase tracking-[0.14em] text-white/45">Comece por</span>
@@ -156,9 +186,9 @@ function Explorer({ products, basePath = "/catalogo", ...defaults }: Props) {
         <button type="button" className="experience-filter-chip" aria-pressed={Boolean(custom)} onClick={() => update({ custom: custom ? null : "1", min: null, max: null, minPrice: null, maxPrice: null })}>Premium e sob medida</button>
       </div>
       <div className="experience-catalog-toolbar">
-        <div role="status" aria-live="polite"><strong>{filtered.length}</strong> {filtered.length === 1 ? "peça encontrada" : "peças encontradas"}</div>
+        <div role="status" aria-live="polite"><strong>{totalCount}</strong> {totalCount === 1 ? "peça encontrada" : "peças encontradas"}</div>
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" className="btn-secondary gap-2 px-3 py-2 text-xs" aria-pressed={searchParams.get("favorites") === "1"} onClick={() => update({ favorites: searchParams.get("favorites") === "1" ? null : "1" })}><Heart size={15} />Favoritos ({favorites.length})</button>
+          <button type="button" className="btn-secondary gap-2 px-3 py-2 text-xs" aria-pressed={searchParams.has("favorites")} onClick={() => update({ favorites: searchParams.has("favorites") ? null : favorites.length ? favorites.join(",") : "none" })}><Heart size={15} />Favoritos ({favorites.length})</button>
           <button type="button" className="experience-copy-button" aria-label="Copiar link desta seleção" onClick={async () => { try { await navigator.clipboard.writeText(window.location.href); setCopied(true); } catch { setCopied(false); } }}>{copied ? <Check size={18} /> : <Copy size={18} />}</button>
           <label className="text-sm">Ordenar <select className="experience-select ml-2" aria-label="Ordenar produtos" value={sort} onChange={(event) => update({ sort: event.target.value })}>{["Destaques", "Preço", "Maior preço", "Nome", "Mais Recentes", "Menor prazo"].map((value) => <option key={value}>{value}</option>)}</select></label>
         </div>
@@ -193,6 +223,7 @@ function Explorer({ products, basePath = "/catalogo", ...defaults }: Props) {
                 <div className="experience-product-image">
                   <Link href={productHref(product)} prefetch={false} onClick={() => trackSelectItem(product, "Catalogo", index)}><SafeProductImage candidates={getProductImageCandidates(product)} alt={getProductImageAlt(product)} priority={Boolean(defaults.prioritizeInitialImages && index < 3)} sizes="(max-width: 620px) 48vw, (max-width: 1000px) 32vw, 280px" className="absolute inset-0 h-full w-full object-contain" /></Link>
                   <button type="button" className="experience-favorite" aria-pressed={favorites.includes(product.id)} aria-label={`Favoritar ${product.name}`} onClick={() => toggleFavorite(product.id)}><Heart size={18} fill={favorites.includes(product.id) ? "currentColor" : "none"} /></button>
+                  <button type="button" className="experience-quick-view" aria-label={`Visualização rápida: ${product.name}`} onClick={() => setQuickViewProduct(product)}><Eye size={15} /> Ver detalhes</button>
                 </div>
                 <div className="experience-product-body">
                   <p className="experience-product-category">{product.category}</p>
@@ -212,6 +243,35 @@ function Explorer({ products, basePath = "/catalogo", ...defaults }: Props) {
           <p className="sr-only" role="status">{added ? "Produto adicionado ao carrinho" : copied ? "Link copiado" : ""}</p>
         </div>
       </div>
+      {quickViewProduct ? (
+        <div className="experience-quick-view-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setQuickViewProduct(null); }}>
+          <section className="experience-quick-view-dialog" role="dialog" aria-modal="true" aria-labelledby="quick-view-title" tabIndex={-1} onKeyDown={(event) => {
+            if (event.key !== "Tab") return;
+            const focusable = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((element) => element.getAttribute("aria-hidden") !== "true");
+            if (!focusable.length) { event.preventDefault(); event.currentTarget.focus(); return; }
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && (document.activeElement === first || !event.currentTarget.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && (document.activeElement === last || !event.currentTarget.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
+          }}>
+            <button ref={quickViewCloseRef} className="experience-quick-view-close" type="button" aria-label="Fechar visualização rápida" onClick={() => setQuickViewProduct(null)}><X size={20} /></button>
+            <div className="experience-quick-view-content">
+              <div className="experience-quick-view-image"><SafeProductImage candidates={getProductImageCandidates(quickViewProduct)} alt={getProductImageAlt(quickViewProduct)} sizes="(max-width: 720px) 90vw, 42vw" className="h-full w-full object-contain" /></div>
+              <div className="experience-quick-view-copy">
+                <p className="experience-product-category">{quickViewProduct.category}</p>
+                <h2 id="quick-view-title">{quickViewProduct.name}</h2>
+                <ProductPriceStack product={quickViewProduct} />
+                <dl><div><dt>Material</dt><dd>{quickViewProduct.material}</dd></div><div><dt>Dimensões</dt><dd>{quickViewProduct.dimensions || "Consulte as opções da página do produto"}</dd></div><div><dt>Produção</dt><dd>{quickViewProduct.productionWindow}</dd></div><div><dt>Acabamento</dt><dd>{quickViewProduct.finish}</dd></div></dl>
+                <p className="experience-quick-view-description">{quickViewProduct.description}</p>
+                <div className="experience-quick-view-actions">
+                  <Link href={productHref(quickViewProduct)} className="btn-secondary" onClick={() => setQuickViewProduct(null)}>Personalizar e ver produto</Link>
+                  {quickViewProduct.pricingMode === "faixa-auditada" ? <button type="button" className="btn-primary" onClick={() => { addItem({ productId: quickViewProduct.id, quantity: 1, title: quickViewProduct.name, pricePix: quickViewProduct.pricePix, priceCard: quickViewProduct.priceCard, image: quickViewProduct.images?.[0] || quickViewProduct.image }); trackAddToCart(quickViewProduct, 1); setAdded(quickViewProduct.id); setQuickViewProduct(null); }}>Adicionar ao carrinho</button> : null}
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </div>
   );
 }
