@@ -1,6 +1,6 @@
 # Relatório de Execução — MDH 3D nível Apple/ML/AliExpress/Shopee
-Data: 2026-12-12T00:44:25.399Z
-Commit avaliado: 2a14388
+Data: 2026-12-12T00:53:39.918Z
+Commit avaliado: b0b8f99
 Worktree com alterações no momento da auditoria: sim
 
 ## 1. Reconciliação (Fase 0)
