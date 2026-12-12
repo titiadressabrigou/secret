@@ -2,7 +2,7 @@
 
 Atualizado em: 2026-12-12T19:17:27.761Z
 Branch: codex/mdh3d-44-continuity
-Commit atual: ff0275b
+Commit de código da candidata: a6d51ac9b450dd13fd0cfcd86f0896c1d7575dc0
 Remoto: https://github.com/titiadressabrigou/secret.git
 
 ## Regra operacional
@@ -13,7 +13,7 @@ Este relatorio e incremental. Nenhuma fase deve receber 100% sem evidencia objet
 
 O estado autoritativo desta execução está em `docs/MDH3D_4_4_EXECUTION_STATUS.md`. G2 teve implementação e validação local; G3 cobre 50 SKUs, mas apenas 10 foram pesquisados individualmente e nenhum preço foi alterado; G4 reúne 10 oportunidades, abaixo da meta de 30; G5 tem correção parcial do engine, sem ativo comercial licenciado; G6 passou a suíte local, porém os workflows remotos e integrações comerciais ainda não foram homologados; G7 contém 20 referências, 12 roteiros e 3 planos de captação, sem vídeo próprio; G1 continua bloqueado por ausência de banco Prisma de homologação comprovado.
 
-A branch remota `codex/mdh3d-44-continuity` foi criada sobre `ff0275bf5866fe66792a5adedfe88fd921ec5c5c`. Overrides de Preview limitados a essa branch desativam banco, Blob, WhatsApp e webhook de pagamento e forçam catálogo estático. Ainda não houve commit da candidata, deployment ou alteração em produção/Supabase. Os resultados atuais, capturas, pendências e condições do gate G8 estão documentados no status autoritativo; não declarar release até o Preview READY e a prova de SHA em `/api/release`.
+A branch remota `codex/mdh3d-44-continuity` foi criada sobre `ff0275bf5866fe66792a5adedfe88fd921ec5c5c`; a candidata foi commitada e enviada. O Preview `dpl_Hb1wogFPVcLbsxu677LndUfn1y7D` está `READY`, com smoke remoto e `/api/release` confirmando o SHA da candidata. Os overrides permanecem limitados à branch e produção/Supabase continuam sem alterações. O Preview não equivale a aceite ou promoção; consulte o status autoritativo para gates, testes, medições e bloqueios atuais.
 
 ## Progresso por fase
 

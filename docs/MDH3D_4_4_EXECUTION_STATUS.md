@@ -1,49 +1,64 @@
-# MDH3D 4.4 — Status de execução verificável
+# MDH3D 4.4 — Status verificável da execução
 
-Atualizado em 2026-12-12. Este relatório registra implementação, teste, homologação e produção separadamente. Fonte de requisitos: contrato 4.4 enviado nesta conversa; o arquivo `MDH3D_4_4_PROMPT_FULL_STACK_CODEX.md` não existe na raiz deste checkout.
+Atualizado em 2026-12-12. Este é o registro autoritativo desta execução; distingue código, testes, homologação e produção. O arquivo `MDH3D_4_4_PROMPT_FULL_STACK_CODEX.md` não está presente na raiz deste checkout; os requisitos foram fornecidos integralmente na conversa.
 
-## Repositório, dados e segurança
+## Release e ambientes
 
-- Checkout: `M:\loja\mdh3d`; branch local/remota `codex/mdh3d-44-continuity`; base e `main` confirmada: `ff0275bf5866fe66792a5adedfe88fd921ec5c5c`.
-- A branch remota foi criada no SHA-base para configurar Preview isolado. Ainda não contém o commit desta candidata; nenhum deployment foi criado.
-- Produção anteriormente confirmou o SHA-base. Nenhuma migration remota, alteração de preço, promoção ou configuração de produção foi feita.
-- Supabase `jimhpbvmvhgkfrtprvfs` respondeu `ACTIVE_HEALTHY`; consulta somente leitura encontrou 8 migrations e 10 tabelas públicas com RLS, incluindo esquema legado de pedidos/orçamentos. Isso não comprova compatibilidade com o schema comercial Prisma.
-- Prisma remoto permanece não identificado: `DATABASE_URL`/`DIRECT_URL` e host não foram expostos nem validados; o `P1001` anterior em `127.0.0.1:5432` não comprova conexão comercial. Fallback implícito para localhost foi removido.
-- Antes do push, foram criados oito overrides de Preview restritos somente a esta branch: `DATABASE_URL`, token de Blob, `EDGE_CONFIG`, segredo webhook Mercado Pago e três variáveis WhatsApp ficam vazios; `CATALOG_SOURCE=static`. Production e os valores genéricos das demais branches não foram alterados. Verificação retornou os oito nomes no escopo correto, sem ler valores.
-- O arquivo raiz do contrato 4.4 está ausente; não afirmo tê-lo lido. O texto integral do contrato foi fornecido pelo proprietário na conversa e guiou esta execução.
+- Repositório: `https://github.com/titiadressabrigou/secret`; branch `codex/mdh3d-44-continuity`; commit final de código `a6d51ac9b450dd13fd0cfcd86f0896c1d7575dc0` (`fix: keep cookie consent visible without blocking storefront`).
+- PR draft #21: `https://github.com/titiadressabrigou/secret/pull/21`; não mesclado, aguardando aprovação visual.
+- Vercel Preview: `dpl_Hb1wogFPVcLbsxu677LndUfn1y7D`, `READY`, SHA `a6d51ac9b450dd13fd0cfcd86f0896c1d7575dc0`; URL `https://mdh-3d-store-59dbzutl4-markmathias.vercel.app`. Smoke remoto em `/`, `/catalogo`, `/carrinho`, `/checkout`, `/api/release` e `/api/catalog/health` retornou HTTP 200; `/api/release` confirmou o SHA acima.
+- O Preview usa catálogo estático e overrides restritos à branch para manter banco, Blob, pagamentos e WhatsApp desativados. Nenhuma variável de produção foi alterada.
+- Produção continua intacta no SHA `ff0275bf5866fe66792a5adedfe88fd921ec5c5c`; nenhuma migration, alteração de preço ativo ou promoção foi executada.
+- Candidata local: `http://192.168.1.68:3000`; baseline isolado: `http://192.168.1.68:3001`. Ambos responderam HTTP 200; runtime da candidata confirmou o SHA `a6d51ac`. Endereço LAN detectado na interface Ethernet: `192.168.1.68`.
+- Link temporário Vercel Share para avaliação visual foi criado; validade informada pelo serviço: até 2026-12-13 20:05 UTC. O token de acesso não é armazenado neste repositório.
 
-## Gates
+## Gates e matriz de aceite
 
-| Gate | Estado | Evidência verificável | Falta para avançar |
+| Gate | Estado | Evidência / resultado | Pendência bloqueante ou próxima ação |
 | --- | --- | --- | --- |
-| G0 — baseline | TESTED | `main`/produção na base confirmada; baseline isolado capturado em 40 combinações (8 rotas × 5 viewports), sem respostas diferentes de 200. | Capturas correspondentes da candidata no build final e comparação visual. |
-| G1 — Prisma/dados | BLOCKED | `prisma:validate` e `prisma:generate` passam sem banco; teste confirma falha clara sem configuração. Schema remoto Supabase foi inspecionado em leitura. | Conexões de homologação `DATABASE_URL` e `DIRECT_URL`, identidade do banco comercial, backup/restauração isolados e schema reconciliado. Nenhuma migration remota aplicada. |
-| G2 — storefront | IN_PROGRESS | Homepage, catálogo, busca, coleções, PDP, carrinho, checkout e suporte; filtros/paginação server-side (18 por página), quick view, categorias e projeção pública sem campos de custo/margem. E2E integral passou; axe 12 combinações desktop/mobile com 0 violações; Lighthouse 5 rodadas por rota. | Capturas atuais da candidata; favoritos permanecem locais; personalização e compra/pagamento de ponta a ponta não homologados; aprovação visual do proprietário. |
-| G3 — market/pricing | IN_PROGRESS | CSV/JSON inclui 50 SKUs reais; pesquisa individual documentada para 10, com fontes e decisão de comparabilidade. Apenas 1 SKU reuniu 3 referências próximas, ainda com diferenças; 0 SKUs elegíveis para alteração. | 40 SKUs ainda sem pesquisa individual; custos completos, comparáveis independentes e aprovação administrativa ausentes. Nenhum preço ativo foi alterado. |
-| G4 — discovery/licenças | IN_PROGRESS | 10 oportunidades pesquisadas com declaração pública de permissão comercial; 4 condicionais e 4 excluídas. Cruzamento nominal/por uso com catálogo. | Meta de 30 não atingida; geometria, licença arquivada, arquivo, impressão, custo e cadastro não homologados. Nenhum produto novo foi publicado. |
-| G5 — pets/MDH-01 | IN_PROGRESS | AnimePetEngine teve correções de pausa/aba oculta/reduced-motion; E2E direcionado passou 2/2. Candidatos de sprites e licenças documentados em `reports/mdh44/research/anime-pet-license-candidates.md`. | Nenhum ativo profissional foi adquirido/baixado/licenciado; engine não homologado em todos os gestos/dispositivos; MDH-01 não passou benchmark de 50 perguntas nem homologação real. |
-| G6 — operação/CI | IN_PROGRESS | Três causas reais de workflows reprovados identificadas nos logs; runner e sequência build→E2E ajustados sem retirar gates. Suíte local atual: 98 passed, 7 skipped (105 total). | Workflows remotos ainda não reexecutados; estoque persistente, pagamentos, SMTP, WhatsApp e pedido real não homologados. |
-| G7 — performance/aquisição | IN_PROGRESS | 20 referências públicas, 12 roteiros originais, 3 planos de captação e revisão SEO/AEO em `reports/mdh44/research/g7-marketing-seo.md`. 5 medições Lighthouse por rota em laboratório. | Não há filmagem própria identificada nem vídeo publicado; sem Search Console/analytics de campo. Corrigir inconsistências de copy/alegações de mercado apontadas no relatório. |
-| G8 — release | IN_PROGRESS | Branch remota e variáveis seguras desta branch prontas; produção intacta. | Commit/push, Vercel Preview READY, smoke, endpoint `/api/release` no SHA final e screenshots da candidata. Não promover a produção. |
+| G0 — baseline e reprodução | TESTED | Baseline e candidata capturados: 8 rotas × 5 viewports, 40 capturas por versão; sem resposta não-200 no conjunto final. | Revisão visual e aceite do proprietário. |
+| G1 — Prisma e integridade | BLOCKED | Supabase `jimhpbvmvhgkfrtprvfs` ativo; leitura encontrou 8 migrations registradas e 10 tabelas públicas legadas com RLS. `DATABASE_URL`/`DIRECT_URL` comerciais não identificadas. P1001 anterior aponta para `127.0.0.1:5432`, não para o projeto remoto. | Fornecer/identificar conexões de homologação e provar identidade do banco Prisma; então backup/restauração isolados, reconciliação de schema e teste de migrations. Nenhuma alteração remota foi feita. |
+| G2 — storefront comercial | STAGING_VERIFIED | Redesign em rotas reais; busca/filtros/paginação, catálogo, PDP, carrinho e checkout renderizam. E2E local, axe e smoke Preview aprovados. Corrigido consentimento que cobria conteúdo em telas estreitas. | Compra/personalização com meios reais não homologadas; favoritos permanecem locais; aprovação visual pendente. |
+| G3 — pesquisa e preços | IN_PROGRESS | Arquivos CSV/JSON cobrem 50 SKUs reais; 10 receberam pesquisa individual com fontes; 0 elegíveis para publicação de preço. | Completar pesquisa individual dos 40 restantes, comparabilidade e custos reais; submeter lote para aprovação. Nenhum preço ativo alterado. |
+| G4 — descoberta e licenças | IN_PROGRESS | 10 oportunidades analisadas; 4 condicionais e 4 excluídas. | Meta de 30 e piloto de 10–15 não atingidos; falta validação documental individual, arquivo, dimensões, custo e teste de fabricação. Nenhum candidato publicado. |
+| G5 — Anime Pets e MDH-01 | IN_PROGRESS | Correções de pausa, aba oculta e movimento reduzido; 2 testes direcionados aprovados; candidatos de sprites documentados. | Licença comercial de sprite profissional não comprovada; gestos/dispositivos não integralmente homologados; MDH-01 sem benchmark de 50 casos e sem integração comprovada ao catálogo real. |
+| G6 — operação e CI | IN_PROGRESS | CI e CI/CD remotos reportaram sucesso nos quality gates; validação local completa passou. O workflow Industrial Quality Gate falhou em `commerce-os:score` (75/100 no domínio operacional). | Corrigir causas sem desativar gates. Checkout, estoque persistente, Mercado Pago, SMTP e WhatsApp não homologados por ausência de credenciais/ambiente de teste. |
+| G7 — performance e aquisição | IN_PROGRESS | 20 referências públicas, 12 roteiros, 3 planos de captação e revisão SEO/AEO em `reports/mdh44/research/g7-marketing-seo.md`; 5 rodadas Lighthouse locais por rota. | Nenhuma filmagem autorizada localizada; nenhum vídeo publicado; dados reais de campo/analytics indisponíveis. Checkout e métricas de campo não atingem aceite. |
+| G8 — release | IN_PROGRESS | Preview Vercel `READY`, smoke remoto e SHA verificado; PR permanece draft; produção permaneceu no SHA anterior. | Gate Industrial reprovado, aceite visual do proprietário e validação dos serviços comerciais pendentes. Não promover produção. |
 
-## Verificações locais
+## Testes e medições
 
-- `npm test -- --reporter=line` — PASS: 98 passed, 7 skipped (1m 18s).
-- `npm run prisma:validate` — PASS; `npm run prisma:generate` — PASS após pausar os servidores que compartilhavam a DLL por junction.
-- `npm run typecheck`, `npm run lint:check` — PASS.
-- `npm run security:validate-patched-dependencies` e `npm run security:audit:production` — PASS; audit de produção sem vulnerabilidades reportadas.
-- `npm run security:scan-secrets` — PASS: 0 findings novos de alta confiança; 64 achados históricos herdados permanecem fora desta alteração.
-- `npm run test:images` — PASS: 538 produtos públicos; `npm run validate:assets:fs` — PASS: 248 assets.
-- axe — PASS em 12 combinações de rota/viewport: 0 violações; skip link/teclado verificados.
-- Lighthouse (laboratório, 5 rodadas por rota; não são Core Web Vitals p75 de usuários): baseline → candidata: homepage performance 70→81 e LCP 5039→4961 ms; categoria 100→79 e LCP 1217→5593 ms com grande variação; PDP 95→99 e 1892→1885 ms; catálogo 69→100 e 4317→1210 ms; checkout 89→89 e 3632→3622 ms. A candidata melhora catálogo, mantém PDP e não atinge LCP ≤2,5 s na homepage/checkout; categoria está instável e precisa nova medição.
-- Rotas `/`, `/catalogo`, `/carrinho`, `/checkout`, `/api/release` responderam 200 na candidata local; LAN `192.168.1.68:3000` respondeu 200. Endpoint ainda refletia SHA-base antes do commit. A geração Prisma exigiu pausar os servidores; ambos estão temporariamente parados até rebuild e serão reiniciados ao final.
-- `git diff --check` — PASS.
+- `npm run build` — PASS; 687 rotas geradas; JS compartilhado inicial reportado em 103 KB.
+- `npm test -- --reporter=line` — PASS: 100 passed, 7 skipped (107 total). Testes de consentimento: 2/2.
+- `npm run typecheck`, `npm run lint:check`, `git diff --check` — PASS.
+- `npm run marketplace:axe` — PASS: 12 combinações de rota/viewport, zero violações; teclado e skip link verificados.
+- Capturas finais: `reports/mdh44/visual/candidate-release-final/manifest.json` — 40 combinações (8 rotas × 5 viewports), todas HTTP 200. Baseline: `reports/mdh44/visual/baseline-final/manifest.json`.
+- Lighthouse é medição de laboratório, não CrUX/Core Web Vitals p75. Cinco execuções por rota: home mediana Performance 100, LCP 1206 ms, CLS 0; categoria 100, 1211 ms, CLS 0; PDP 99, 1882 ms, CLS 0; catálogo 100, 1208 ms, CLS 0; checkout 90, LCP 3489 ms (faixa 3480–3645), CLS 0,052. Checkout não cumpre LCP ≤ 2,5 s; INP p75 de usuários não foi medido. Resumo: `reports/mdh44/lighthouse-repeats/candidate-release-final/summary.md`.
+- GitHub Actions no SHA final: `ci` concluído com sucesso; `ci-cd` quality-gates passou e `smoke-prod` foi skipped, pois não houve release de produção; `Industrial Quality Gate` falhou em `npm run commerce-os:score` após build, lint, typecheck e Playwright aprovados.
+- Falha do gate industrial: `ecommerceOperational=75/100`; verificações `ecommerce:catalog_integrity` e `ecommerce:no_runtime_phase_blockers`. O relatório local detectou `grinder-3-partes-premium` a R$64,90, custo de produção R$41,21 e margem 23,08%, inferior à política de 30%; também há dependências de banco, Mercado Pago e SMTP não homologadas, além de itens operacionais. Não alterar o preço automaticamente: revisão e aprovação do proprietário são necessárias.
+- Auditoria de produção (`npm run security:audit:production`) passou; scan de segredos não encontrou novos achados de alta confiança, mas reporta 64 históricos herdados. `npm audit` completo permanece com advisories de dependências já existentes; não foi executado autofix.
+- Ambiente local não comprovou login nem pagamentos: `AUTH_SECRET`, banco e segredos de gateway/email não estão configurados no ambiente de teste. A candidata ainda serve as páginas públicas.
 
-## Evidências e próximos estados
+## Evidências de negócio e arquivos
 
-- Comparação baseline: `reports/mdh44/visual/baseline-final/manifest.json`; screenshots correspondentes em `reports/mdh44/visual/baseline-final/`.
-- Pesquisa de mercado: `reports/mdh44/market/market-evidence-50.csv` e `.json`; somente 10 SKUs têm pesquisa individual até agora.
-- Pesquisa de novos produtos, sprites e marketing: diretório `reports/mdh44/research/`.
-- Relatórios de cinco medições: `reports/mdh44/lighthouse-repeats/baseline/summary.md` e `reports/mdh44/lighthouse-repeats/candidate-final/summary.md`.
-- Segredos comerciais e banco de produção não foram usados nos testes Preview; pagamentos, WhatsApp e Blob estão desligados no escopo desta branch.
-- Preview ainda não existe. G8 só será marcado `STAGING_VERIFIED` após READY, smoke remoto e `/api/release` confirmar exatamente o SHA implantado. Produção exige aprovação separada.
+- Catálogo Preview: 538 itens públicos de 848 registros de origem; `configuredSource=static`, `servedSource=static`, `fallbackActive=false`, `database.configured=false`, `database.connectable=false`. Não há divergência entre preço público e checkout comprovada em banco porque o checkout comercial persistido está desativado neste ambiente.
+- G3: `reports/mdh44/market/market-evidence-50.csv` e `reports/mdh44/market/market-evidence-50.json`.
+- G4/G5/G7: `reports/mdh44/research/`.
+- Screenshots e manifesto da candidata: `reports/mdh44/visual/candidate-release-final/`; baseline: `reports/mdh44/visual/baseline-final/`.
+- Essas evidências e artefatos de teste estão no working tree local quando não versionados; nenhum relatório foi apresentado como dado de produção.
+
+## Ferramentas e limitações
+
+- Usadas nesta execução: GitHub para branch/PR/Actions; Vercel para Preview, smoke e SHA de release; Supabase em leitura; Context7 para documentação Next.js compatível com a versão instalada; navegador/Playwright, axe e Lighthouse locais.
+- Claude Opus/Sonnet independentes e juiz Arena não foram executados: não havia runner multi-modelo autorizado disponível nesta sessão. Não há resultados atribuídos a esses modelos.
+- Plugins sem integração efetiva nesta execução não são declarados como usados. WhatsApp, meios de pagamento, SMTP, Search Console, Merchant Center e fontes privadas exigem credenciais/aprovações que não estão no ambiente.
+
+## Próximas ações que destravam os gates
+
+1. Proprietário avalia o Preview e registra aprovação ou ajustes visuais na PR #21.
+2. Identificar conexões `DATABASE_URL` e `DIRECT_URL` de homologação, confirmar que pertencem ao banco comercial correto e disponibilizar caminho para backup/restauração isolada.
+3. Rever o SKU com margem abaixo do piso no painel; não publicar novo preço sem aprovação explícita.
+4. Completar evidências de mercado/licenças e fornecer credenciais sandbox de pagamentos, SMTP e WhatsApp oficial para homologação.
+5. Reduzir LCP de checkout e resolver as duas verificações do Industrial Quality Gate sem remover testes ou proteções.
+
+Não declarar MDH3D 4.4 concluído: os gates G1, G3–G8 permanecem abertos conforme a matriz acima, e produção segue deliberadamente inalterada.

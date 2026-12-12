@@ -1,4 +1,6 @@
-# MDH3D 3.0 Smart Commerce
+# MDH3D 3.0 Smart Commerce — arquivo histórico
+
+> **Atualização de 2026-12-12:** o conteúdo histórico abaixo reflete uma execução anterior e não descreve o release atual. Para branch, SHA, Preview, produção, testes e bloqueios atuais da MDH3D 4.4, consulte [`docs/MDH3D_4_4_EXECUTION_STATUS.md`](MDH3D_4_4_EXECUTION_STATUS.md). Não use os SHAs e estados históricos deste documento como evidência do estado corrente.
 
 Status da Fase 0: diagnóstico concluído em 07/12/2026. A implementação incremental foi validada localmente, versionada no GitHub e publicada na Vercel após a conferência do SHA de release.
 
