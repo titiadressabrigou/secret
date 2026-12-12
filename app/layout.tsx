@@ -10,6 +10,7 @@ import { AccessibilityProvider, SkipLink } from '@/components/accessibility';
 import { AnalyticsBridge } from '@/components/analytics/AnalyticsBridge';
 import { EcommerceAnalytics } from '@/components/mdh-store/EcommerceAnalytics';
 import { CartProvider } from '@/lib/cart-context';
+import { CookieConsent } from '@/components/cookie-consent';
 import { DeferredLayoutWidgets } from '@/components/deferred-layout-widgets';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
@@ -207,8 +208,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" data-scroll-behavior="smooth" style={fontVariables}>
+    <html lang="pt-BR" data-scroll-behavior="smooth" style={fontVariables} suppressHydrationWarning>
       <head>
+        <Script id="mdh-cookie-consent-bootstrap" strategy="beforeInteractive">
+          {`try {
+            var consent = localStorage.getItem('mdh_cookie_consent');
+            if (consent === 'accepted' || consent === 'rejected') {
+              document.documentElement.dataset.cookieConsent = consent;
+            }
+          } catch {}`}
+        </Script>
         {/* Critical resource hints — preconnect to third-party origins used above the fold */}
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         <link rel="dns-prefetch" href="https://analytics.tiktok.com" />
@@ -250,6 +259,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               aiAssistantProvider={aiAssistantProvider}
               liveChatMode={liveChatMode}
             />
+            <CookieConsent />
             <main id="main-content" tabIndex={-1}>{children}</main>
             <SiteFooter cardCheckoutReady={cardCheckoutReady} />
             <DeferredLayoutWidgets

@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 const CartDrawer = dynamic(() => import("@/components/cart-drawer").then((module) => module.CartDrawer), { ssr: false });
 const CartSessionBridge = dynamic(() => import("@/components/cart-session-bridge").then((module) => module.CartSessionBridge), { ssr: false });
 const ChatwootWidget = dynamic(() => import("@/components/chatwoot-widget").then((module) => module.ChatwootWidget), { ssr: false });
-const CookieConsent = dynamic(() => import("@/components/cookie-consent").then((module) => module.CookieConsent), { ssr: false });
 const FacebookPixel = dynamic(() => import("@/components/facebook-pixel").then((module) => module.FacebookPixel), { ssr: false });
 const LiveChatWidget = dynamic(() => import("@/components/live-chat-widget").then((module) => module.LiveChatWidget), { ssr: false });
 const NetworkStatusBanner = dynamic(() => import("@/components/network-status-banner").then((module) => module.NetworkStatusBanner), { ssr: false });
@@ -60,7 +59,7 @@ export function DeferredLayoutWidgets({
     };
   }, [ready]);
 
-  if (!ready) return <><CartDrawer /><CookieConsent /></>;
+  if (!ready) return <CartDrawer />;
 
   return (
     <>
@@ -68,7 +67,6 @@ export function DeferredLayoutWidgets({
       {showChat ? <><ChatwootWidget enabled={chatwootEnabled} baseUrl={chatwootBaseUrl} websiteToken={chatwootWebsiteToken} /><LiveChatWidget defaultMode={liveChatMode} /></> : null}
       <PwaRegister />
       <CartDrawer />
-      <CookieConsent />
       <FacebookPixel />
       <TikTokPixel />
       <WebVitals />

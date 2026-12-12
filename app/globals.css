@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+html[data-cookie-consent="accepted"] [data-cookie-consent-banner],
+html[data-cookie-consent="rejected"] [data-cookie-consent-banner] {
+  display: none;
+}
+
 /* ===== MDH VISUAL CONTRACT =====
    Tema base fixo da storefront:
    - hero e vitrines com video no fundo
