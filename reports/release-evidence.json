@@ -1,20 +1,20 @@
 {
-  "generatedAt": "2026-12-11T00:00:00-03:00",
-  "scope": "MDH3D 4.0 G0 reconciliation",
+  "generatedAt": "2026-12-11T23:36:44-03:00",
+  "scope": "MDH3D 4.1 post-push reconciliation",
   "status": "BLOCKED_RECONCILIATION",
   "local": {
     "workspace": "M:\\loja\\mdh3d",
     "branch": "main",
-    "sha": "79e9fd0228e1184b38f2561b2ed576107c65f569",
-    "workingTreeAtCapture": "commit 79e9fd0 created and pushed to origin/main; this evidence update is the follow-up record",
+    "sha": "7ee604fefb79d471081a4aa8cedecf05c023ea39",
+    "workingTreeAtCapture": "commit 7ee604f created and pushed to origin/main; this evidence update records the post-push public check",
     "identityEndpoint": "GET /api/release",
-    "identityClaim": "standalone local /api/release returned the exact Git SHA 79e9fd0228e1184b38f2561b2ed576107c65f569"
+    "identityClaim": "standalone local /api/release returned the exact Git SHA 7ee604fefb79d471081a4aa8cedecf05c023ea39"
   },
   "github": {
     "repository": "https://github.com/titiadressabrigou/secret",
     "defaultBranch": "main",
-    "commit": "79e9fd0228e1184b38f2561b2ed576107c65f569",
-    "commitUrl": "https://github.com/titiadressabrigou/secret/commit/79e9fd0228e1184b38f2561b2ed576107c65f569",
+    "commit": "7ee604fefb79d471081a4aa8cedecf05c023ea39",
+    "commitUrl": "https://github.com/titiadressabrigou/secret/commit/7ee604fefb79d471081a4aa8cedecf05c023ea39",
     "connectorObservation": "commit exists and repository access is available"
   },
   "vercel": {
@@ -28,7 +28,7 @@
     },
     "publicRuntime": {
       "domain": "https://www.mdh3d.com.br",
-      "releaseShaObserved": "2a143881e0167afee940be951073f965d52e3c24",
+      "releaseShaObserved": "2b2fdb684aee4ffa046745a9e97c733b0be2ec11",
       "reconciledWithLocal": false
     },
     "cliAuthentication": "not authenticated in the local CLI capture"
@@ -36,7 +36,7 @@
   "localRuntime": {
     "releaseEndpoint": "http://localhost:3000/api/release",
     "httpStatus": 200,
-    "releaseShaObserved": "79e9fd0228e1184b38f2561b2ed576107c65f569",
+    "releaseShaObserved": "7ee604fefb79d471081a4aa8cedecf05c023ea39",
     "catalogSmoke": "GET /catalogo?category=games returned HTTP 200"
   },
   "supabase": {
