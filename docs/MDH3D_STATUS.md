@@ -411,3 +411,29 @@ Esta seção registra somente a rodada executada agora. Ela não substitui a apr
 - A versão final foi reconstruída com `MDH_LOCAL_PREVIEW=true`, servida em `0.0.0.0:3000` com `VERCEL_ENV=development` e conferida em `http://192.168.1.65:3000/`. O endereço `.69` não está atribuído a nenhuma interface desta máquina; os IPs detectados foram `192.168.1.65` e `192.168.56.1`.
 - Comando reproduzível do preview: `$env:MDH_LOCAL_PREVIEW='true'; $env:VERCEL_ENV='development'; $env:HOSTNAME='0.0.0.0'; $env:PORT='3000'; npm run start`.
 - Após essa correção: `npm run build` terminou `0`, `npm run typecheck` terminou `0`, `npm run lint:check` terminou `0`, e o smoke Playwright na LAN terminou `38 passed`, `0 failed`, `30.0s`.
+
+## Release publicado — storefront premium — 2026-12-12
+
+Esta seção atualiza o estado de publicação da rodada acima com evidência independente de GitHub, Vercel e domínio público.
+
+### GitHub e Vercel
+
+- Commit de aplicação: `9257ad1b1ca4ee27138b635707219b8df6ff3675` (`feat: publish premium commerce storefront`).
+- `git ls-remote origin refs/heads/main` retornou o mesmo SHA; a árvore local estava limpa no momento do push.
+- Deployment Vercel: `dpl_EMu3m5WMvRXZ397yiSpQpkzZDP2N`, projeto `mdh-3d-store`, alvo `production`, branch `main`, estado final `READY`.
+- Preview canônico do deployment: `https://mdh-3d-store-i7d8yi6k3-markmathias.vercel.app`.
+- O deployment foi iniciado pelo push do GitHub depois que a exigência de commit verificado foi desativada pelo proprietário; nenhum bypass de segurança adicional foi feito.
+
+### Domínio público
+
+- `https://www.mdh3d.com.br/api/release` respondeu `200` com `release=9257ad1b1ca4ee27138b635707219b8df6ff3675` e `branch=main`.
+- `/` respondeu `200` e contém `Escolha com clareza` e `mdh-commerce-surface`.
+- `/catalogo` respondeu `200` e contém `mdh-commerce-surface`.
+- `/api/catalog/health` respondeu `200`, `ok=true`, `servedSource=static`, `fallbackActive=false`, `publicCount=538`, `database.configured=false` e `database.connectable=false`.
+- Smoke Playwright público: `38 passed`, `0 failed`, exit `0`, contra `https://www.mdh3d.com.br`, cobrindo home, catálogo, PDP, carrinho, checkout, APIs, sitemap, robots e rotas protegidas.
+
+### Supabase e rollback
+
+- Nenhuma migration, alteração de tabela, bucket, variável, preço ativo, gateway ou WhatsApp foi executada nesta publicação.
+- `CATALOG_SOURCE=database` permanece desligado; o catálogo estático preservado continua sendo a fonte pública verificada nesta release.
+- Rollback aplicável: promover no Vercel o deployment anterior `bba902a842ae7f55e28c08a4cb4356d2ac779842` ou outro deployment `READY` identificado no histórico, sem reverter banco.
